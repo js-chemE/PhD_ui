@@ -1,0 +1,37 @@
+{
+  "tudelft": {
+    "name": "Delft University of Technology",
+    "source": "https://filelist.tudelft.nl/Websections/Huisstijl/Nieuwe%20downloads%202025/TUDelft_Logos.zip.zip (rgb exports, with margins)",
+    "retrieved": "2026-12-06",
+    "vector": true,
+    "rules": "Corporate identity guide 2026: official files only, unmodified (no recolouring, distortion, rotation, cropping); never the flame alone. The file canvas already includes the minimum white space (20 % of the logo width on each side). Standard variant by default; black where colour is not possible, white on dark surfaces. Preferred position bottom left. Among partner logos the TU Delft logo is shown in balance with them, never subordinate. The international variants carry the descriptor 'Delft University of Technology'."
+  },
+  "arccbbc": {
+    "name": "Advanced Research Center Chemical Building Blocks Consortium",
+    "source": "file supplied by Julius, origin not recorded",
+    "retrieved": "2026-12-06",
+    "vector": false,
+    "rules": "Third-party trademark. Use only to acknowledge the partner or funder, unaltered, with clear space around it. Only 691 px wide: fine on a slide corner, soft on a poster. Ask the ARC CBBC office for the vector file."
+  },
+  "basf": {
+    "name": "BASF",
+    "source": "files supplied by Julius, origin not recorded",
+    "retrieved": "2026-12-06",
+    "vector": false,
+    "rules": "Third-party trademark. Use only to acknowledge the partner or funder, unaltered, with clear space around it. The supplied blue and green files carry the retired claim 'The Chemical Company' and were left out."
+  },
+  "shell": {
+    "name": "Shell",
+    "source": "file supplied by Julius, origin not recorded",
+    "retrieved": "2026-12-06",
+    "vector": false,
+    "rules": "Third-party trademark. Use only to acknowledge the partner or funder, unaltered, with clear space around it. Transparent background."
+  },
+  "nwo": {
+    "name": "Dutch Research Council (NWO)",
+    "source": "file supplied by Julius, origin not recorded",
+    "retrieved": "2026-12-06",
+    "vector": false,
+    "rules": "Third-party trademark. Use only to acknowledge the partner or funder, unaltered, with clear space around it."
+  }
+}

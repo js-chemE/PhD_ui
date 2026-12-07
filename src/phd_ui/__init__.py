@@ -4,6 +4,7 @@ import phd_ui.colors as colors
 import phd_ui.text as text
 import phd_ui.sketch as sketch
 import phd_ui.structure as structure
+import phd_ui.logos as logos
 
 import matplotlib.pyplot as plt
 from pathlib import Path
@@ -20,6 +21,7 @@ __all__ = [
     "text",
     "sketch",
     "structure",
+    "logos",
 ]
 
 BASE_DIR = Path(__file__).resolve().parent

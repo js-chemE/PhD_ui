@@ -177,6 +177,10 @@ The reference for drawing atoms and bonds, in figures, the IR-bands animations a
 
 `load_fonts(fonts_dir)` recursively finds every `.ttf`/`.otf` under a directory and registers it with `matplotlib.font_manager`. Raises `FileNotFoundError` if the directory is missing and `RuntimeError` if it contains no fonts. Called for you by `initialize()`.
 
+## `logos` — [logos.py](src/phd_ui/logos.py)
+
+`logos.path(org, variant="standard", fmt="svg")` returns the file of one bundled logo, e.g. `logos.path("tudelft", "white", "png")`; `logos.available()` lists what is bundled. Only TU Delft comes as a vector file, so ask for `fmt="png"` for the partners. Read the rules in `_assets/logos/logos.json` before placing one: the TU Delft file is used unmodified and already carries its required white space.
+
 ## Assets — [\_assets/](src/phd_ui/_assets/)
 
 | File | Contents |
@@ -184,6 +188,7 @@ The reference for drawing atoms and bonds, in figures, the IR-bands animations a
 | `figsize.json` | Figure size presets, in cm |
 | `fonts/Source_Sans_3/` | Body/UI font |
 | `fonts/Source_Serif_4/` | Math font |
+| `logos/` | Institution logos (TU Delft as SVG and PNG; ARC CBBC, BASF, Shell, NWO as PNG) and `logos.json` with each one's source and usage rules |
 
 ## Tests
 
@@ -195,3 +200,7 @@ pytest tests/test_colors.py::test_rgb_to_hex    # a single test
 ## Known rough edges
 
 - Species renaming used to live here as `phd_ui.renaming`. It was removed in 2026-10: the one implementation is `phd_parser.naming.species` (`rename_species`, `SpeciesConvention`), whose convention is a superset of the old alias file.
+
+## Funding
+
+This work is part of the Advanced Research Center Chemical Building Blocks Consortium, ARC CBBC, which is co-founded and co-financed by the Dutch Research Council (NWO) and the Netherlands Ministry of Economic Affairs and Climate Policy (project 2024.061.C.TUD.6).
