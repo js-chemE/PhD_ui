@@ -8,7 +8,7 @@ for the file layout and :mod:`phd_ui.sketch.primitives` for the building
 blocks; :func:`atom_sheet` writes the element library for Illustrator.
 """
 
-from phd_ui.sketch.scene import PANEL_PARTS, STATES, Group, Panel, Scene
+from phd_ui.sketch.scene import PANEL_PARTS, STATES, Group, Panel, Scene, svg_to_png
 from phd_ui.sketch.primitives import (
     Placed,
     angle_mark,
@@ -43,6 +43,7 @@ __all__ = [
     "site",
     "slab",
     "spin",
+    "svg_to_png",
     "stack",
     "vacancies",
     "vacancy",
