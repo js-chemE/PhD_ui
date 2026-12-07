@@ -639,9 +639,14 @@ class Scene:
                 child.tail = None
         return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(self.root, encoding="unicode") + "\n"
 
-    def save(self, directory: str | Path, name: str) -> Path:
+    def save(self, directory: str | Path, name: str, png: bool = True, dpi: float = 300.0) -> Path:
         """
-        Write the drawing as ``<directory>/<name>.svg``.
+        Write the drawing as ``<directory>/<name>.svg``, plus ``<name>.png``.
+
+        The PNG is rendered from the SVG with resvg, using only the fonts
+        bundled in ``phd_ui/_assets/fonts`` (system fonts are skipped, so a
+        missing font shows as missing text, never as a silent fallback).
+        Transparent background, ``dpi`` dots per inch at the SVG's size in mm.
 
         Parameters
         ----------
@@ -649,19 +654,44 @@ class Scene:
             Output folder, created if missing.
         name : str
             File stem.
+        png : bool, default True
+            Also write the PNG.
+        dpi : float, default 300
+            Resolution of the PNG.
 
         Returns
         -------
         pathlib.Path
-            Path of the written file.
+            Path of the written SVG.
         """
         path = Path(directory) / f"{name}.svg"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(self.to_string(), encoding="utf-8")
+        svg = self.to_string()
+        path.write_text(svg, encoding="utf-8")
+        if png:
+            path.with_suffix(".png").write_bytes(svg_to_png(svg, dpi=dpi))
         return path
 
     def _repr_svg_(self) -> str:
         return self.to_string()
+
+
+def svg_to_png(svg: str, dpi: float = 300.0) -> bytes:
+    """
+    Render an SVG string to PNG bytes with resvg and the bundled fonts.
+
+    Only the fonts in ``phd_ui/_assets/fonts`` (Source Sans 3, Source Serif 4)
+    are loaded; system fonts are skipped so the result is the same on every
+    machine. ``dpi`` converts the SVG's mm size to pixels.
+    """
+    import resvg_py
+
+    from phd_ui import FONTS_DIR
+
+    font_dirs = [str(d) for d in sorted(FONTS_DIR.rglob("static")) if d.is_dir()]
+    return bytes(resvg_py.svg_to_bytes(svg_string=svg, dpi=float(dpi), font_dirs=font_dirs,
+                                       skip_system_fonts=True, font_family="Source Sans 3",
+                                       sans_serif_family="Source Sans 3", serif_family="Source Serif 4"))
 
 
 #: Text sizes in pt at print scale, matching the figure presets.
