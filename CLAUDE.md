@@ -77,7 +77,9 @@ pytest tests/test_colors.py::test_rgb_to_hex
 ## Conventions
 
 - **Docstrings**: NumPy/SciPy style (summary line, then `Parameters`, `Returns`, `Raises`, `Notes` sections as applicable). Follow this convention for any docstring you write or edit.
-- **Type hints**: all function and method signatures (parameters and return types) should be fully typed.
+- **Type hints**: everywhere. All function and method signatures (parameters and return types) and class attributes are fully typed.
+- **Comments**: short and plain, saying what a block of code does, so students, colleagues and friends
+  can follow it without knowing the project. One line above a block, not one on every line.
 
 ## Text & plot style conventions
 
@@ -99,6 +101,13 @@ Applies to code comments, docstrings, printed/repr output, and any figure text t
 The sibling repos point here rather than restating them; when a rule changes,
 it changes here. Examples are written as `plotting.<fn>`; callers that import
 the package as `ui` read that as `ui.plotting.<fn>`.
+
+### No panel titles, except on grids of rows and columns
+Set 2026-12-08. An axes title (`ax.set_title`) belongs only on a figure whose
+panels form rows and columns (small multiples, a condition per column). On any
+other figure the panel carries no title: a fixed condition goes right next to
+the panel label (`plotting.panel_label(ax, "(a) 8.5 nm pore")`), everything
+else into the caption.
 
 ### Three questions before a plot: what, how, for what
 
