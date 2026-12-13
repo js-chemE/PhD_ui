@@ -1,64 +1,6 @@
-# CLAUDE.md
+# Development notes
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Knowledge vault (Obsidian): read this before asking
-
-Julius keeps his PhD knowledge notes in an Obsidian vault at
-
-`C:\Users\jsommer1\Documents\MyPhD\`
-
-It sits outside every code repo and holds the context the code does not record:
-background, decisions, literature notes, project and programme structure. When a
-question is about *why* rather than *how the code works*, look there first. The
-link is two-way: the vault's own header block lists `C:\Users\jsommer1\CODE` and
-all four packages, so it expects you to come back here for the code.
-
-**Entry points, in order.** The vault root has its own `CLAUDE.md` (it has to
-live at root level), which does nothing but forward to `me.md`. `me.md` is the
-briefing: who Julius is, how he wants to be worked with, and how the vault is
-laid out. `me.md`, `Vault Map` and `Skills Map` all open with the same header
-block, so any of the three orients you.
-
-| file | what it is |
-|---|---|
-| `CLAUDE.md` | one line, points at `me.md` |
-| `me.md` | the briefing and his working preferences (start here) |
-| `000 AIOS/Maps/Vault Map.md` | folder structure and the AI tag system |
-| `000 AIOS/Maps/Skills Map.md` | index of the skills the AI can run on his behalf |
-| `Atlas.md` | topic map of the subject-matter notes |
-| `000 AIOS/History/` | where AI-written notes go |
-| `000 AIOS/Skills/<name>/` | one self-contained folder per skill: the note is the contract, the assets beside it are the implementation |
-
-**Read those core notes from disk, via the shell, every time.** `me.md` asks for
-this explicitly: never work from a cached or staged copy, and re-read
-immediately before writing, because a stale copy has already nearly clobbered
-his edits.
-
-**Vault layout** (LYT ACE, plus AIOS): `+/` inbox for new captures, `+ Vault/`
-imported sources (`+ Vault/Zotero/` named `@{first-author}.{three-word-title}.{year}`),
-`100 Notes/` timeless notes (maps, people, quotes), `200 Calendar/` days and
-reviews, `300 Efforts/` areas, projects and works, `x/` templates, attachments,
-PDFs, images, scripts, `000 AIOS/` the AI operating system itself.
-
-**Writing rules, from `me.md` and the Vault Map.** Read anything. Only *create*
-notes inside `000 AIOS/History/`, tagged `ai/monitored`. Keep AI-written and
-hand-written notes clearly separated. Whenever a note is touched beyond reading,
-set or correct its AI tag:
-
-| tag | when |
-|---|---|
-| `ai/checked` | language or consistency pass, no deeper content change |
-| `ai/assisted` | more than cosmetic: parts written, formulas changed or adjusted |
-| `ai/monitored` | AI maintains part or all of the note on a regular basis |
-
-**Link generously, but only to notes that exist.** Wikipedia rule: link the
-first meaningful mention, not every occurrence. If a link would point at a note
-that does not exist yet, flag it and let Julius decide rather than creating it
-silently.
-
-`me.md` also states general working preferences, and those are not vault-only.
-They apply to work in this repo as well, so read it rather than guessing.
+How `phd_ui` is built and tested, its code conventions, and the house rules for every figure made with it. The plotting rules here are the canonical copy that the sibling repos point to.
 
 ## Commands
 
@@ -91,7 +33,7 @@ Applies to code comments, docstrings, printed/repr output, and any figure text t
 - Units and exponents use power notation, not slashes: `m^2 s^-1`, `mol m^-3 s^-1`, not `m^2/s`, `mol/m^3/s`. Applies in code, plots, printed output, and LaTeX math. In Obsidian notes, `\frac{}{}` fraction style is fine in math environments; code and plots still use the power form.
 - Subscripts identify, superscripts are for states (set 2026-10-26). Everything that says *which* one it is goes in the subscript: the role, the species, the method, the qualifier (`$a_\mathrm{BET}$`, `$V_\mathrm{p}$`, `$V_\mathrm{micro}$`, `$S_\mathrm{MeOH}$`, `$V_\mathrm{ads,N_2}$`), comma-separated when there are several. The superscript is reserved for the thermodynamic state or reference: `$p^\circ$` (standard or saturation pressure), `$V^\mathrm{STP}$`, `$n^\mathrm{a}$` (adsorbed). So a volume adsorbed at STP is `$V_\mathrm{ads,N_2}^\mathrm{STP}$`, never `$V_\mathrm{STP}$`. On a plot the state usually belongs in the caption instead, which keeps the axis short: write `N_2 adsorbed / cm^3 g^-1` and say "volumes at STP" in the caption rather than loading the label.
 - Chemical species, formulas and reactions use the mhchem `\ce{}` package, always inside math: `$\ce{CO2}$`, `$\ce{Cu^0}$`, `$\ce{Al^3+}$`, `$\ce{CO2 + 3H2 <=> CH3OH + H2O}$`. Applies to Obsidian notes and LaTeX (thesis). Plain text stays only where math cannot render: file names/note titles, wikilinks, frontmatter, and code. Plot labels (set 2026-10-18): matplotlib has no mhchem, so a species standing as a name (legend entry, annotation) is written `$\mathsf{CO_2}$`, `$\mathsf{Al^{3+}}$`, `$\mathsf{CO_2 + 3H_2 \rightleftharpoons CH_3OH + H_2O}$`: `\mathsf` resolves to Source Sans 3, so the formula matches the words beside it. A species as the subscript of a quantity stays `\mathrm` (`$S_\mathrm{MeOH}$`, `$E_\mathrm{a}$`) to match the maths symbol it hangs on. Not `$\mathrm{CO_2}$` for a bare species: on print presets that comes out in Source Serif 4, a serif formula in sans text. Rendered comparison: `phd_ui/docs/style_comparison/formulas.png`.
-- Fonts: two families, both open and bundled in `phd_ui`: Source Sans 3 and Source Serif 4. Source Sans 3 is used for all figure and slide text, with hierarchy by size and weight, never a second sans. Maths matches the body text it sits beside: Source Serif 4 in print figures and the thesis body, Source Sans 3 italic on slides. Words and units upright, quantities italic. Matplotlib uses mathtext, not usetex. Slides use Source Sans 3 (embedded in the pptx) instead of Segoe UI. Thesis: LuaLaTeX, Source Serif 4 body, Source Sans 3 headings and captions, unicode-math with Source Serif 4 letters over STIX Two Math symbols. Details, preamble and open to-dos: `phd_ui` CLAUDE.md, section *Typography*.
+- Fonts: two families, both open and bundled in `phd_ui`: Source Sans 3 and Source Serif 4. Source Sans 3 is used for all figure and slide text, with hierarchy by size and weight, never a second sans. Maths matches the body text it sits beside: Source Serif 4 in print figures and the thesis body, Source Sans 3 italic on slides. Words and units upright, quantities italic. Matplotlib uses mathtext, not usetex. Slides use Source Sans 3 (embedded in the pptx) instead of Segoe UI. Thesis: LuaLaTeX, Source Serif 4 body, Source Sans 3 headings and captions, unicode-math with Source Serif 4 letters over STIX Two Math symbols. Details, preamble and open to-dos: `phd_ui` DEVELOPMENT.md, section *Typography*.
 - Citing a paper where the reference stands alone, on a slide or in a source line on a figure (set 2026-10-18; not for running text, where the document's own citation style applies, numbered or a short author-year form, and the bibliography follows that same style): `<first author> et al. (<group lead>), <journal abbreviation> <year>`, e.g. `Vico van Berkel et al. (Urakawa), J. Catal. 2024`. The bracket names the professor or well-known name behind the paper, usually the last author, and is dropped when the first author is that name (`Urakawa et al., J. Phys. Chem. C 2019`). Two authors: `Maeder & Zilian, Chemom. Intell. Lab. Syst. 1988`; one: `Noda, Appl. Spectrosc. 1993`. Journal abbreviations as Zotero gives them: ISO 4 as the standard has it, punctuation included (`Appl. Catal. B: Environ.`, `Angew. Chem. Int. Ed.`, `Analyst`), set 2026-11-08; the Zotero library was brought in line by `phd_execute.zotero`, see the vault note `000 AIOS/History/2026-11-08 1650 Journal Abbreviation Conventions and Zotero Cleanup`). `text.cite()` builds the string; in the vault it sits beside the Zotero wikilink, which stays `[[@Key.Title.Year]]`.
 
 ## Plotting conventions
@@ -143,7 +85,7 @@ Set 2026-10-26. What the preset and `save_figure` do on their own:
 | major ticks | as set | about three per linear, automatically ticked axis (`slide_ticks`, run by `save_figure`): 0, 4, 8 / 0, 0.5, 1.0 / 0, 400, 800. Fixed, symbolic and log ticks are left alone |
 
 - **An axis starts and ends on a major tick** (0-800, not 0-760).
-- **`save_figure` warns about layout problems** (`check_layout`): a text, arrow or legend leaving its axes; a text or legend on a data line (texts from `draw_curve_label` and texts given `set_gid("on-data")` are exempt); an axis label longer than its axis; labels of one panel running into another; a legend above the plot running into the panels; a grid whose rows or columns differ in size; an axis not ending on major ticks; a component label off its canvas. A warning is a bug to fix, not noise.
+- **`save_figure` warns about layout problems** (`check_layout`): a text, arrow or legend leaving its axes; a text or legend on a data line (texts from `draw_curve_label` and texts given `set_gid("on-data")` are exempt); an axis label longer than its axis; labels of one panel running into another; a legend above the plot running into the panels; a grid whose rows or columns differ in size; an axis not ending on major ticks; a component label off its canvas; a figure title, or an axes title longer than a panel identifier (`TITLE_MAX_WORDS`, 6 words). A warning is a bug to fix, not noise.
 
 ### Reach for a helper before writing matplotlib by hand
 
@@ -161,7 +103,7 @@ call site. The ones that come up constantly:
 | `fig.set_layout_engine("none")`, `fig.tight_layout()` | `plotting.freeze_layout(fig)` |
 | hand-drawn `Circle`s for atoms, CPK colours typed in | `plotting.draw_molecule(ax, atoms, bonds)`, colours from `colors.ATOMS` |
 | a surface, particle or site sketch drawn as circles in matplotlib, or by hand from scratch | `sketch.Scene` + `sketch.slab` / `stack` / `vacancies` / `label`, a structured SVG (see `sketch/` under Architecture) |
-| hand-rolled rotated text along a curve | `plotting.draw_curve_label(ax, x, y, text, at_x=…, offset=…)` |
+| hand-rolled rotated text along a curve, or a legend for a few lines | `plotting.draw_curve_label(ax, x, y, text, line=…)` for one, `plotting.label_lines(ax)` for all lines of a panel; movements allowed by `slide`, `side`, `align`, `rotate`, `bend`, `knockout` |
 | `fig.legend(..., bbox_to_anchor=(…, …))` for a legend that does not fit inside the axes | `plotting.legend_above(fig)` |
 | small multiples whose panels must keep one physical size while the grid grows (`plt.subplots` shrinks them instead) | `plotting.panel_grid(nrows, ncols, panel_cm=3.5)`, with `merge=[(rows, cols)]` for a panel spanning several cells; or `plotting.panel_mosaic(layout)`. The width depends on content here, the one `get_figsize` exception |
 
@@ -499,6 +441,9 @@ saying which panel is which, the quantity, the feed, `a` / `b` / `c`, stays:
 the reader needs it to read the panel at all, and it is in the same class as an
 axis label or a legend entry. A one-line claim is the opposite ("every rate law
 finds the same slope"): that is the argument, and the argument belongs in prose.
+`save_figure` warns about both (set 2026-12-08): every `suptitle`, and an axes
+title of more than `TITLE_MAX_WORDS` (6) words, which is where an identifier
+stops and a heading starts.
 
 Same reasoning as the section above, plus one of its own: a title is the first
 thing that changes when a figure is reused, and a figure that has to be
@@ -527,9 +472,10 @@ that rule.
 - **`core.py`** builds the `PARAMS` dict at import time: `{key: {**get_params(scale_for_key(key)), "figure.figsize": FIGSIZE[key]} for key in FIGSIZE}`. `FIGSIZE` values are the JSON sizes converted to inches. Call `update_params_string("double")` to switch presets; it accepts `**kwargs` overrides, which apply to that call only.
 
   The scale attached to each key (`scale_for_key`, `SLIDE_SCALE = 2.0`) and the layout settings (`figure.constrained_layout.use` with `w_pad = h_pad = 0`, `savefig.bbox = "tight"` with `pad_inches = SAVEFIG_PAD_IN * scale`) are the mechanism behind "Plotting conventions" above. `savefig.bbox` stays `"tight"` as a safety net: under constrained layout it is a no-op on the content, but an artist deliberately placed outside the canvas grows the file rather than being silently clipped. `SAVEFIG_PAD_IN = 0.08` in is the rim outside that bbox, a constant so it cannot vary the content-to-canvas ratio between figures.
-- **`core.py`** also holds the axis helpers: `set_locators`, `fix_right_ylabels`, `freeze_layout`, `legend_above`, and the reciprocal-axis pair. **`legend_above(fig)`** is the house placement for a legend that does not fit inside the axes, see "Plotting conventions" above: one row over the top of the panels, right-aligned, anchored outside the canvas so the panels keep their rectangle. Entries are collected off the figure's axes and de-duplicated by label, so a row of panels sharing one set of series needs no `handles`/`labels` argument. **`add_reciprocal_axis`** puts a second axis on a spine showing `v` where the plotted one carries `scale / (v + offset)`; **`add_inverse_temperature_axis`** is that with the temperature conversion and the house label pre-filled, for van 't Hoff and Arrhenius plots. Both default to `hide_primary=True`, which is nearly always right: `xtick.top`/`ytick.right` are on, so otherwise a second unlabelled set of reciprocal ticks interleaves with the new ones.
+- **`core.py`** also holds the axis helpers: `set_locators`, `freeze_layout`, `legend_above`, and the reciprocal-axis pair. **`legend_above(fig)`** is the house placement for a legend that does not fit inside the axes, see "Plotting conventions" above: one row over the top of the panels, right-aligned, anchored outside the canvas so the panels keep their rectangle. Entries are collected off the figure's axes and de-duplicated by label, so a row of panels sharing one set of series needs no `handles`/`labels` argument. **`add_reciprocal_axis`** puts a second axis on a spine showing `v` where the plotted one carries `scale / (v + offset)`; **`add_inverse_temperature_axis`** is that with the temperature conversion and the house label pre-filled, for van 't Hoff and Arrhenius plots. Both default to `hide_primary=True`, which is nearly always right: `xtick.top`/`ytick.right` are on, so otherwise a second unlabelled set of reciprocal ticks interleaves with the new ones.
 - **`freeze_layout(fig)`** stops constrained layout re-running, for anything positioned from measured geometry (rotated curve labels, gaps sized from rendered text). Draw once, freeze, then place. **Use it instead of `fig.set_layout_engine("none")`**, which raises `RuntimeError` the moment the figure has a colorbar; this installs a placeholder engine carrying the current engine's own flags, the way `Figure.tight_layout` restores itself.
-- **`draw.py`**: `draw_peak`, `draw_vscale` (vertical intensity scale bar), `draw_colorbar`, and **`draw_curve_label(ax, x, y, text)`**, which writes a label onto a curve rotated with its local slope, so a curve names itself and needs no legend entry. Pass `line=` to have that artist broken around the label the way `clabel` breaks a contour; `offset` is perpendicular in points, positive above the curve. The tangent is flipped to point rightwards on screen first, so a curve stored back-to-front (a `1/T` axis, a descending wavenumber axis) still gets an upright label. It measures rendered geometry, so call it after `fig.canvas.draw()` and after `freeze_layout`.
+- **`draw.py`**: `draw_peak`, `draw_vscale` (vertical intensity scale bar), `draw_colorbar`.
+- **`curve_label.py`** (rewritten 2026-12-08, was `draw_curve_label` in `draw.py`): direct labels on curves by constrained search. **`draw_curve_label(ax, x, y, text)`** resamples the curve in display space, slides a label-long window along it and scores one candidate per allowed side (`on`, `above`, `below`, `start`, `end`) and form (rigid, or bent glyph by glyph). Hard: inside the axes, clear of lines, markers, texts and the legend (`clearance`), not cutting its own curve, a rigid label on the line only where the curve stays within `max_deviation` text heights of it, a bent one no tighter than `min_radius`. Soft (`WEIGHTS`, `weights=` per call): distance from `at_x`/`at_fraction`, tilt, deviation, turning and inflections, a price for bending, clearance, and ambiguity (another line nearer than its own). The rules are Imhof's for line labels as formalised by Wolff et al. (UU-CS-2001-44). What the label may do is one argument each: `slide`, `side` (or a tuple to choose from, `"auto"`), `align`, `rotate`/`max_angle`, `bend` (`"auto"` lets the cost decide), `knockout` (`"gap"` breaks the given `line`, `"halo"` strokes the text in the background colour and lets it cross other lines). Returns a `CurveLabel` (`.text`, `.texts`, `.terms`, `.violations`, `.considered`, `.remove()`); with nothing feasible it warns and draws the least bad candidate, ranked by overlap depth. **`label_lines(ax)`** labels every named line: all orders up to `exhaustive=4` lines, else greedy most-constrained first plus `sweeps` of re-placement. Measures rendered geometry, so draw and `freeze_layout` first. Worked examples: `phd_execute/runs_tutorials/dataviz/fig_curve-labels.ipynb`.
 - **`export.py`**: `save_figure(fig, path, name)` writes **PNG and PDF** (`as_png=True`, `as_pdf=True`), always with a tight bbox and the preset's rim; `pad=` overrides that rim for one call and `pad=0.0` trims flush. **SVG is off by default** (`as_svg=False`): pass `as_svg=True` only when a figure is actually going to be edited downstream, e.g. in Illustrator. SVGs of these figures are large and were being written on every save for no reason.
 - **`matrix.py`**: block diagrams of matrix equations, added 2026-10-18 for the chemometrics tutorials. `draw_matrix(ax, x, y, rows, cols, label)` draws one matrix as a rectangle whose drawn width and height stand for its columns and rows (the caller picks drawn sizes, a 101 × 201 data matrix with three species would make the factors invisible), with optional dimension labels, a title and highlighted column or row `Stripe`s; `draw_matrix_equation(ax, [Term(...), "=", Term(...), Term(...), "+", Term(...)])` lays a whole equation out left to right (`align` top, centre or bottom), operators as text one unit wide or `(text, width)` for a long one, and sets equal aspect and no frame unless `autoscale=False` (several equations on one axes, the caller sets the limits). Fill `light`, edge `dark`, symbol `darkest` of the term's colour family; line widths follow the preset scale like `molecule.py`. Returns an `Equation` with the `Block`s (edges, centre, and every artist drawn for the block, so a reveal step can toggle it) and the operator texts. The MCR tutorials in `phd_execute/runs_tutorials/chemometrics/mcr/` are the worked examples.
 
@@ -585,6 +531,10 @@ model3d.py   export_glb(view or molecule, path, look): real 3D glTF (.glb) for P
 
 `load_fonts(fonts_dir)` recursively finds all `.ttf`/`.otf` files under the given directory and registers them with `matplotlib.font_manager`. Called automatically by `initialize()`.
 
+### `icons.py`: status icons for slides
+
+Added 2026-12-12. Six round icons for where a project or a piece of writing stands: `done` (green disc, check), `ongoing` (amber ring, right half filled), `not_started` (grey dashed ring), `further_developing` (purple disc, arrow up and out), `writing_planned` (blue dashed ring, pencil outline), `writing_completed` (blue disc, pencil). Colours are the `.line` tones from `colors.scheme`; every state also differs in shape, so the set reads in greyscale. Plain SVG in a 100 x 100 box, standard library only. Two variants: `filled` (white glyph on the disc) and `cutout` (glyph cut out with an SVG mask, slide background shows through; ring icons look the same in both). `svg(name, variant, size_mm=30)` returns one document, `export(dir, size_mm=30, dpi=900)` writes `status_<name>_<variant>.svg` and `.png` for all of them (PNG via `sketch.scene.svg_to_png`, transparent). `example/status_icons.py` exports into `[figure_dump]/phd_ui/icons/`. A program that does not draw SVG masks (possibly PowerPoint) gets the cutout PNG instead.
+
 ### Assets (`_assets/`)
 
 | File | Contents |
@@ -593,7 +543,3 @@ model3d.py   export_glb(view or molecule, path, look): real 3D glTF (.glb) for P
 | `fonts/Source_Sans_3/` | Body/UI font |
 | `fonts/Source_Serif_4/` | Math text font |
 | `logos/` | Institution logos and `logos.json` (source and usage rules per logo); read through `phd_ui.logos.path()` |
-
-## Commit attribution
-
-No `Co-Authored-By: Claude` trailer, `Claude-Session` link or "Generated with Claude Code" line in commit messages or pull request descriptions. Julius credits AI use in acknowledgements and READMEs, not in the GitHub contributor list.

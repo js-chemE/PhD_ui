@@ -13,7 +13,7 @@ The locked system. This is Julius's plotting and drawing library and the origin 
 - Projects that copy the scheme (web-site-demos `assets/tokens.js`, IR-bands `elementColors.ts`) change here first.
 
 ## Rules
-`CLAUDE.md` is the authority: Text and plot style conventions, Plotting conventions, Typography. The same text rules live in the vault's `me.md` and the style guide note `100 Notes/My PhD Style Guide.md`.
+`DEVELOPMENT.md` is the authority: Text and plot style conventions, Plotting conventions, Typography. The same text rules live in the vault's `me.md` and the style guide note `100 Notes/My PhD Style Guide.md`.
 
 ## Hallmark in this repo
 - No `tokens.css`, no CSS stamp, no `.hallmark/` folder.

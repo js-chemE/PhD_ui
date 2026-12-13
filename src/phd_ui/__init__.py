@@ -5,14 +5,10 @@ import phd_ui.text as text
 import phd_ui.sketch as sketch
 import phd_ui.structure as structure
 import phd_ui.logos as logos
+import phd_ui.icons as icons
 
 import matplotlib.pyplot as plt
 from pathlib import Path
-
-import logging
-
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
 
 __all__ = [
     "fonts",
@@ -22,6 +18,7 @@ __all__ = [
     "sketch",
     "structure",
     "logos",
+    "icons",
 ]
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -34,21 +31,12 @@ def initialize() -> None:
     Registers the bundled fonts with Matplotlib's font manager and
     applies the default ``"single"`` rcParams preset.
 
-    Notes
-    -----
-    Failures are logged as warnings rather than raised, so a missing
-    font directory or invalid rcParams will not prevent the rest of
-    the script from running.
+    Raises
+    ------
+    FileNotFoundError
+        If the bundled font directory is missing (a broken install).
+    RuntimeError
+        If that directory holds no font files.
     """
-
-    try:
-        fonts.load_fonts(FONTS_DIR)
-        logger.info(f"Successfully loaded fonts from {FONTS_DIR}")
-    except Exception as e:
-        logger.warning(f"Failed to load fonts from {FONTS_DIR}: {e}")
-
-    try:
-        plt.rcParams.update(plotting.PARAMS["single"])
-        logger.info("Successfully set plotting parameters")
-    except Exception as e:
-        logger.warning(f"Failed to set plotting parameters: {e}")
+    fonts.load_fonts(FONTS_DIR)
+    plt.rcParams.update(plotting.PARAMS["single"])

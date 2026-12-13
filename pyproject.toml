@@ -1,18 +1,20 @@
 [project]
 name = "phd-ui"
 version = "0.1.0"
-description = "Add your description here"
+description = "Plot style, colour scheme, figure sizes and drawing helpers for Julius Sommer's PhD figures"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "ipykernel>=7.3.0",
     "matplotlib>=3.10.8",
-    "nbconvert>=7.17.1",
-    "nbformat>=5.10.4",
     "numpy>=2.5.1",
-    "pytest>=9.0.2",
-    "python-pptx>=1.0.2",
     "resvg-py>=0.5.0",
+]
+
+# Only for working on phd_ui itself (tests, example notebook); uv sync installs them.
+[dependency-groups]
+dev = [
+    "ipykernel>=7.3.0",
+    "pytest>=9.0.2",
 ]
 
 [build-system]

@@ -2,7 +2,7 @@
 
 Helper functions to better visualise and interact with data and graphs obtained and generated during my PhD at Urakawa group at TU Delft.
 
-`phd_ui` bundles the things that would otherwise be copy-pasted into every plotting script: a consistent matplotlib style, the fonts that go with it, canonical figure sizes, a species colour palette, colormap helpers, a few annotation primitives, and a small alias resolver for chemical species names.
+`phd_ui` bundles the things that would otherwise be copy-pasted into every plotting script: a consistent matplotlib style, the fonts that go with it, canonical figure sizes, a species colour palette, colormap helpers, a few annotation primitives, schematic drawings as SVG, 3D molecule views, and the institution logos.
 
 ## Installation
 
@@ -13,6 +13,8 @@ pip install -e .
 ```
 
 Requires Python ≥ 3.13.
+
+Working on the repo itself: enable the pre-commit secret scan once per clone with `git config core.hooksPath .githooks` (it runs [gitleaks](https://github.com/gitleaks/gitleaks) when that is installed).
 
 ## Quick start
 
@@ -40,11 +42,11 @@ Defined in [\_\_init\_\_.py](src/phd_ui/__init__.py). The intended first call in
 1. registers all bundled `.ttf`/`.otf` fonts with matplotlib's font manager, and
 2. applies the default `"single"` rcParams preset.
 
-Both steps log a warning instead of raising on failure, so a broken font path never kills a script.
+A missing or empty font folder raises, because the bundled fonts are part of the install: falling back silently to matplotlib's default font would only show up later as wrong-looking figures.
 
-## `plotting/` — styling, sizes, export, annotations
+## `plotting/`: styling, sizes, export, annotations
 
-### Style presets — [params.py](src/phd_ui/plotting/params.py), [core.py](src/phd_ui/plotting/core.py)
+### Style presets: [params.py](src/phd_ui/plotting/params.py), [core.py](src/phd_ui/plotting/core.py)
 
 `get_params(scale)` builds a full rcParams set: Source Sans 3 for body text, Source Serif 4 for math, inward ticks on all four sides, frameless legends, constrained layout, `savefig` at 300 dpi on a transparent background. `BASE_PARAMS = get_params()` is the print set.
 
@@ -59,10 +61,9 @@ Both steps log a warning instead of raising on failure, so a broken font path ne
 
 Also in `core.py`:
 
-- `set_locators(ax, minor_x=2, minor_y=2, major_x=None, major_y=None)` — set major tick spacing and the number of minor intervals per major one. Minor locators are only applied on linear scales.
-- `fix_right_ylabels(ax)` — right-align the tick labels on a right-hand y-axis so their outer edges line up.
+- `set_locators(ax, minor_x=2, minor_y=2, major_x=None, major_y=None)`: set major tick spacing and the number of minor intervals per major one. Minor locators are only applied on linear scales.
 
-### Figure sizes — [figsize.py](src/phd_ui/plotting/figsize.py), [figsize.json](src/phd_ui/_assets/figsize.json)
+### Figure sizes: [figsize.py](src/phd_ui/plotting/figsize.py), [figsize.json](src/phd_ui/_assets/figsize.json)
 
 Sizes live in `figsize.json` in **centimetres**; `get_figsizes(in_metric=False)` / `get_figsize(key, in_metric=False)` return them converted to inches (what matplotlib wants). An unknown key raises `FigsizeKeyError`, listing every available key and naming the replacement if it is one that was renamed.
 
@@ -70,7 +71,7 @@ Presets fall into two families. **Document** presets assume a ~18 cm text block:
 
 **Document presets** (for papers / the thesis) form a full **height × width matrix**: every height exists at both the single (9 cm) and double (18 cm) width, and the narrow name mirrors the wide one at the same height. Pick the width from your column layout and the height from the figure's content.
 
-| Height (cm) | single — 9 cm wide | double — 18 cm wide |
+| Height (cm) | single, 9 cm wide | double, 18 cm wide |
 |---|---|---|
 | 4.5 | `single_short` | `double_short` |
 | 6.5 | `single` *(default)* | `double_single` |
@@ -82,13 +83,13 @@ Presets fall into two families. **Document** presets assume a ~18 cm text block:
 | Preset | Size (cm) | When to use |
 |---|---|---|
 | `single_short` | 9 × 4.5 | Half-width strip: a small inset, a mini time trace or spectrum. |
-| `single` | 9 × 6.5 | **Default.** One-column journal / half-width thesis figure — the workhorse. |
+| `single` | 9 × 6.5 | **Default.** One-column journal / half-width thesis figure, the workhorse. |
 | `single_square` | 9 × 9 | Square half-width axes: parity / correlation plots, 1:1 lines. |
 | `single_double` | 9 × 11.5 | Tall half-width figure: a vertical profile or tall bar chart. |
 | `single_double_square` | 9 × 18 | Very tall half-width: a stacked-spectra column beside body text. |
 | `single_long` | 9 × 24 | Full-height half-width column: a long reaction pathway / timeline. |
 | `double` | 18 × 11.5 | Full text width; 2 × 2 panel grids or one busy plot. |
-| `double_single` | 18 × 6.5 | Full width at a single figure's height — a row of 2–3 panels (a)(b)(c). (Formerly `double_single_height`.) |
+| `double_single` | 18 × 6.5 | Full width at a single figure's height: a row of 2–3 panels (a)(b)(c). (Formerly `double_single_height`.) |
 | `double_single_square` | 18 × 9 | Full width, moderate height: wide 1 × 3 panels, a map. |
 | `double_short` | 18 × 4.5 | Full width and short: time series / on-stream (TOS) traces, spectra strips. (Formerly `double_small`.) |
 | `double_square` | 18 × 18 | Full width and tall: 3 × 3 grids, correlation matrices, heatmaps. |
@@ -109,25 +110,25 @@ Presets fall into two families. **Document** presets assume a ~18 cm text block:
 
 Rules of thumb:
 
-- Pick the size **before** plotting, not afterwards — rescaling a finished figure breaks the font-size/line-width balance the presets are tuned for.
+- Pick the size **before** plotting, not afterwards. Rescaling a finished figure breaks the font-size/line-width balance the presets are tuned for.
 - Never shrink `figsize` to make text look smaller. Keep the preset and reduce the content, or move up a size.
 - Reuse the same few presets throughout a manuscript so line widths and label sizes stay comparable across figures.
 
-### Unit conversion — [conversion.py](src/phd_ui/plotting/conversion.py)
+### Unit conversion: [conversion.py](src/phd_ui/plotting/conversion.py)
 
 `INCH2CM`, `cm_to_inches()`, `inches_to_cm()`. Scalars and numpy arrays.
 
-### Export — [export.py](src/phd_ui/plotting/export.py)
+### Export: [export.py](src/phd_ui/plotting/export.py)
 
-`save_figure(fig, figure_path, name, dpi=300, as_svg=False, as_pdf=True, as_png=True)` writes the same figure to several formats in one call: PNG for slides, PDF for the manuscript. **SVG is opt-in** — pass `as_svg=True` for a figure you will hand-edit in Illustrator. It used to default to `True`, which wrote a large SVG on every save whether or not anything ever opened it.
+`save_figure(fig, figure_path, name, dpi=300, as_svg=False, as_pdf=True, as_png=True)` writes the same figure to several formats in one call: PNG for slides, PDF for the manuscript. **SVG is opt-in**: pass `as_svg=True` for a figure you will hand-edit in Illustrator. It used to default to `True`, which wrote a large SVG on every save whether or not anything ever opened it.
 
-### Annotations — [draw.py](src/phd_ui/plotting/draw.py)
+### Annotations: [draw.py](src/phd_ui/plotting/draw.py)
 
-- `draw_peak(ax, wavenumber_cm, height, ...)` — vertical marker line at a peak with a rotated label beside it. The label is rendered once to measure its real pixel bounding box and then re-placed, so the gap to the line is identical whether the label sits left or right (matplotlib's `ha`/`va` alignment is not symmetric under rotation).
-- `draw_vscale(ax, x, y, value=None, scale=1.0, ...)` — vertical intensity scale bar for plots with an arbitrary or offset y-axis (stacked spectra). With `value=None` it picks a "nice" 1/2/5 × 10ⁿ value covering ~12 % of the y-range automatically. Anchor in data coordinates (`ax.transData`, default) or axes coordinates (`ax.transAxes`).
-- `draw_colorbar(ax, cmap, vmin, vmax, cmap_vmin=0.0, cmap_vmax=1.0, ...)` — a colorbar that matches `value_to_color`, including the case where only a sub-range of the colormap is sampled (matplotlib's own colorbar cannot express that).
+- `draw_peak(ax, wavenumber_cm, height, ...)`: vertical marker line at a peak with a rotated label beside it. The label is rendered once to measure its real pixel bounding box and then re-placed, so the gap to the line is identical whether the label sits left or right (matplotlib's `ha`/`va` alignment is not symmetric under rotation).
+- `draw_vscale(ax, x, y, value=None, scale=1.0, ...)`: vertical intensity scale bar for plots with an arbitrary or offset y-axis (stacked spectra). With `value=None` it picks a "nice" 1/2/5 × 10ⁿ value covering ~12 % of the y-range automatically. Anchor in data coordinates (`ax.transData`, default) or axes coordinates (`ax.transAxes`).
+- `draw_colorbar(ax, cmap, vmin, vmax, cmap_vmin=0.0, cmap_vmax=1.0, ...)`: a colorbar that matches `value_to_color`, including the case where only a sub-range of the colormap is sampled (matplotlib's own colorbar cannot express that).
 
-## `colors/` — palette and colormaps
+## `colors/`: palette and colormaps
 
 The colour scheme itself is documented in [scheme.py](src/phd_ui/colors/scheme.py), with previews in [docs/colorscheme/](docs/colorscheme/). Nature's guide to designing figures, the reference the scheme's hierarchy and accessibility rules follow, is kept at [docs/natrev-artworkguide.pdf](docs/natrev-artworkguide.pdf).
 
@@ -151,9 +152,9 @@ ax.text(..., color=colors.INK.base)                   # text
 
 ### [manipulation.py](src/phd_ui/colors/manipulation.py)
 
-- `hex_to_rgb(hex, mode="int"|"float")` / `rgb_to_hex(rgb, mode=...)` — `"int"` is 0–255, `"float"` is 0–1 (what matplotlib uses).
-- `adjust_saturation(hex, value, mode="relative"|"absolute")` — either multiply the current HSV saturation or set it outright.
-- `create_saturation_palette(hex, n_colors=5, sat_range=(0.3, 1.0))` — a series of tints of one base colour. Good for "same species, different conditions".
+- `hex_to_rgb(hex, mode="int"|"float")` / `rgb_to_hex(rgb, mode=...)`: `"int"` is 0–255, `"float"` is 0–1 (what matplotlib uses).
+- `adjust_saturation(hex, value, mode="relative"|"absolute")`: either multiply the current HSV saturation or set it outright.
+- `create_saturation_palette(hex, n_colors=5, sat_range=(0.3, 1.0))`: a series of tints of one base colour. Good for "same species, different conditions".
 
 ### [wong.py](src/phd_ui/colors/wong.py)
 
@@ -165,23 +166,37 @@ The reference for drawing atoms and bonds, in figures, the IR-bands animations a
 
 ### [cmaps.py](src/phd_ui/colors/cmaps.py)
 
-- `create_colormap_from_color(color, min_sat, max_sat, number, location, as_hex=False)` — build a colormap as a saturation ramp around one hue, pinning the base colour at a chosen position.
-- `create_colormap_from_cmap(cmap, vmin=0, vmax=1, number=10, as_hex=False)` — sub-sample an existing matplotlib colormap, e.g. `vmin=0.2, vmax=0.8` on `"Greens"` to avoid the near-white and near-black ends.
-- `value_to_color(value, cmap, vmin, vmax, cmap_vmin=0.0, cmap_vmax=1.0, clip=True, as_hex=False)` — map data values (scalar or array, vectorised) to colours, e.g. colour spectra by temperature. Pair it with `draw_colorbar` using the same four range arguments to get a legend that actually matches.
+- `create_colormap_from_color(color, min_sat, max_sat, number, location, as_hex=False)`: build a colormap as a saturation ramp around one hue, pinning the base colour at a chosen position.
+- `create_colormap_from_cmap(cmap, vmin=0, vmax=1, number=10, as_hex=False)`: sub-sample an existing matplotlib colormap, e.g. `vmin=0.2, vmax=0.8` on `"Greens"` to avoid the near-white and near-black ends.
+- `value_to_color(value, cmap, vmin, vmax, cmap_vmin=0.0, cmap_vmax=1.0, clip=True, as_hex=False)`: map data values (scalar or array, vectorised) to colours, e.g. colour spectra by temperature. Pair it with `draw_colorbar` using the same four range arguments to get a legend that actually matches.
 
 `create_colormap_from_color` and `create_colormap_from_cmap` return either a `LinearSegmentedColormap` or a list of hex strings, depending on `as_hex`.
 
-## `fonts/` — [fonts.py](src/phd_ui/fonts/fonts.py)
+## `fonts/`: [fonts.py](src/phd_ui/fonts/fonts.py)
 
-**Typography rule.** Source Sans 3 is used for all figure and slide text. Maths follows the text it sits beside: Source Serif 4 in print figures, to match a Source Serif 4 thesis body, and Source Sans 3 italic on slides. Segoe UI is retired for slides. The full guideline, with the thesis preamble and the open to-dos, is in [CLAUDE.md](CLAUDE.md), under *Typography: one sans for text, maths follows the medium*. Page 10 of [docs/mock_report.pdf](docs/mock_report.pdf) shows the fonts at true size.
+**Typography rule.** Source Sans 3 is used for all figure and slide text. Maths follows the text it sits beside: Source Serif 4 in print figures, to match a Source Serif 4 thesis body, and Source Sans 3 italic on slides. Segoe UI is retired for slides. The full guideline, with the thesis preamble and the open to-dos, is in [DEVELOPMENT.md](DEVELOPMENT.md), under *Typography: one sans for text, maths follows the medium*. Page 10 of [docs/mock_report.pdf](docs/mock_report.pdf) shows the fonts at true size.
 
 `load_fonts(fonts_dir)` recursively finds every `.ttf`/`.otf` under a directory and registers it with `matplotlib.font_manager`. Raises `FileNotFoundError` if the directory is missing and `RuntimeError` if it contains no fonts. Called for you by `initialize()`.
 
-## `logos` — [logos.py](src/phd_ui/logos.py)
+## `logos`: [logos.py](src/phd_ui/logos.py)
 
 `logos.path(org, variant="standard", fmt="svg")` returns the file of one bundled logo, e.g. `logos.path("tudelft", "white", "png")`; `logos.available()` lists what is bundled. Only TU Delft comes as a vector file, so ask for `fmt="png"` for the partners. Read the rules in `_assets/logos/logos.json` before placing one: the TU Delft file is used unmodified and already carries its required white space.
 
-## Assets — [\_assets/](src/phd_ui/_assets/)
+## Other modules
+
+Described in full in the Architecture section of [DEVELOPMENT.md](DEVELOPMENT.md).
+
+- `plotting/grid.py`: `panel_grid` and `panel_mosaic`, grids of fixed-size panels: the figure grows with the grid, the panels never shrink.
+- `plotting/layout.py`: `nice_ticks`, `slide_ticks`, `panel_label`, and `check_layout`, which `save_figure` runs to warn about text leaving its axes.
+- `plotting/curve_label.py`: `draw_curve_label` and `label_lines`, labels written along a curve instead of a legend.
+- `plotting/matrix.py`: block diagrams of matrix equations, for the chemometrics tutorials.
+- `plotting/molecule.py`: atoms, bonds and projected molecules drawn in matplotlib, and spinning molecules as GIF.
+- `sketch/`: surfaces, particles, vacancies and sites written as layered SVG (plus PNG), to be finished by hand in Illustrator.
+- `structure/`: molecules read from XYZ/MOL files, projected in any view, and exported as SVG, PNG, PDF, GIF or glTF.
+- `text.py`: `cite`, the house citation string for slides and figure source lines.
+- `icons.py`: round status icons for slides (done, ongoing, not started, ...).
+
+## Assets: [\_assets/](src/phd_ui/_assets/)
 
 | File | Contents |
 |---|---|

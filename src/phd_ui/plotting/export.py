@@ -2,7 +2,7 @@ from pathlib import Path
 
 from matplotlib.figure import Figure
 
-from phd_ui.plotting.params import SAVEFIG_PAD_IN
+import matplotlib as mpl
 
 
 def save_figure(
@@ -75,7 +75,8 @@ def save_figure(
     if check:
         for problem in check_layout(fig):
             warnings.warn(f"{name}: {problem}", stacklevel=2)
-    pad_inches = SAVEFIG_PAD_IN if pad is None else pad
+    # the preset's rim: SAVEFIG_PAD_IN, doubled on slide keys
+    pad_inches = mpl.rcParams["savefig.pad_inches"] if pad is None else pad
     kwargs = {"bbox_inches": "tight", "pad_inches": pad_inches, "dpi": dpi}
     # panel labels are kept out of the layout, which also keeps them out of the
     # default tight box; hand them in explicitly so the file grows to hold them

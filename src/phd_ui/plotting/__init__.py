@@ -1,4 +1,4 @@
-from phd_ui.plotting.core import update_params, update_params_string, PARAMS, FIGSIZE, set_locators, fix_right_ylabels, add_reciprocal_axis, add_inverse_temperature_axis, freeze_layout, legend_above
+from phd_ui.plotting.core import update_params, update_params_string, PARAMS, FIGSIZE, set_locators, add_reciprocal_axis, add_inverse_temperature_axis, freeze_layout, legend_above
 from phd_ui.plotting.conversion import INCH2CM, inches_to_cm, cm_to_inches
 from phd_ui.plotting.export import save_figure
 from phd_ui.plotting.figsize import (
@@ -8,7 +8,8 @@ from phd_ui.plotting.figsize import (
     SLIDE_CANVAS,
     SLIDE_BODY,
 )
-from phd_ui.plotting.draw import draw_peak, draw_vscale, draw_colorbar, draw_curve_label
+from phd_ui.plotting.draw import draw_peak, draw_vscale, draw_colorbar
+from phd_ui.plotting.curve_label import CurveLabel, draw_curve_label, label_lines
 from phd_ui.plotting.grid import panel_grid, panel_mosaic
 from phd_ui.plotting.molecule import draw_atom, draw_bond, draw_molecule, draw_projection, save_spin_gif
 from phd_ui.plotting.matrix import Block, Equation, Stripe, Term, draw_matrix, draw_matrix_equation
@@ -39,7 +40,6 @@ __all__ = [
     "cm_to_inches",
     "save_figure",
     "set_locators",
-    "fix_right_ylabels",
     "freeze_layout",
     "legend_above",
     "add_reciprocal_axis",
@@ -53,6 +53,8 @@ __all__ = [
     "draw_vscale",
     "draw_colorbar",
     "draw_curve_label",
+    "label_lines",
+    "CurveLabel",
     "panel_grid",
     "panel_mosaic",
     "draw_atom",
