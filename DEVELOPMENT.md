@@ -454,7 +454,7 @@ regenerated to be retitled will be retitled in the wrong place instead.
 `plotting.save_figure(fig, path, name)` writes **png + pdf**. SVG is off by
 default; pass `as_svg=True` only for a figure that will actually be opened in
 Illustrator. Where the files go is the caller's business: `phd_execute` mirrors
-its project folders into `[figure_dump]/<project>/`, and its `CLAUDE.md` owns
+its project folders into `[figure_dump]/<project>/`, and its `DEVELOPMENT.md` owns
 that rule.
 
 ## Architecture
