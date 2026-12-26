@@ -198,6 +198,31 @@ def _line_points(line: Line2D, step_px: float = 2.0) -> np.ndarray:
     return np.vstack([xy[:1], xy[:-1][which] + t * seg[which]])
 
 
+TITLE_MAX_WORDS = 6
+"""Longest axes title still read as a panel identifier ("CO2, 70 bar"); a longer one is a heading or a claim."""
+
+
+def _title_problems(fig: Figure, axes: list[Axes]) -> list[str]:
+    """Titles are the surrounding document's job; only a short panel identifier may stay.
+
+    A figure title (`suptitle`) is always reported. An axes title is reported
+    when it is longer than `TITLE_MAX_WORDS` words, since a panel identifier
+    (the feed, the pore, the condition) stays short and a claim does not.
+    """
+    problems = []
+    sup = getattr(fig, "_suptitle", None)
+    if sup is not None and sup.get_visible() and sup.get_text().strip():
+        problems.append(f"figure title {sup.get_text()!r}: no titles on figures, put it in the caption or slide")
+    for i, ax in enumerate(axes):
+        for title in (ax.title, ax._left_title, ax._right_title):
+            text = title.get_text().strip()
+            # count words as written, a maths run like $\mathsf{CO_2}$ is one word
+            if title.get_visible() and len(text.split()) > TITLE_MAX_WORDS:
+                problems.append(f"axes {i}: title {text!r} is a heading, not a panel identifier "
+                                f"(more than {TITLE_MAX_WORDS} words); move it to the caption or slide")
+    return problems
+
+
 def check_layout(fig: Figure, tol_px: float = 0.5) -> list[str]:
     """
     List the layout problems of a figure.
@@ -221,13 +246,16 @@ def check_layout(fig: Figure, tol_px: float = 0.5) -> list[str]:
         - an axis label or tick label of one panel overlapping another
           panel's frame or labels;
         - a text or legend lying on a plotted line (texts placed by
-          `draw_curve_label` excepted).
+          `draw_curve_label` excepted);
+        - a figure title, or an axes title longer than a panel identifier
+          (`TITLE_MAX_WORDS`).
     """
     fig.canvas.draw()
     r = fig.canvas.get_renderer()
     problems: list[str] = []
     axes = [ax for ax in fig.axes if ax.get_visible() and ax.axison]
     frames = {ax: ax.get_window_extent(r) for ax in axes}
+    problems += _title_problems(fig, axes)
 
     for i, ax in enumerate(axes):
         frame = frames[ax]

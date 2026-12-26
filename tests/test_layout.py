@@ -107,3 +107,27 @@ def test_panel_label_inside_sits_in_the_frame():
     assert frame.x0 < box.x0 and box.x1 < frame.x1 and frame.y0 < box.y0 and box.y1 < frame.y1
     assert check_layout(fig) == []
     plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# titles
+# ---------------------------------------------------------------------------
+def test_check_layout_reports_a_figure_title():
+    fig, ax = plt.subplots()
+    fig.suptitle("overview")
+    assert any("figure title" in p for p in check_layout(fig))
+    plt.close(fig)
+
+
+def test_check_layout_keeps_a_panel_identifier():
+    fig, ax = plt.subplots()
+    ax.set_title(r"$\mathsf{CO_2}$, 8.5 nm silica pore")
+    assert not any("title" in p for p in check_layout(fig))
+    plt.close(fig)
+
+
+def test_check_layout_reports_a_claim_as_title():
+    fig, ax = plt.subplots()
+    ax.set_title("every rate law finds the same slope at high pressure")
+    assert any("title" in p and "heading" in p for p in check_layout(fig))
+    plt.close(fig)
