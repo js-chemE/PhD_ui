@@ -21,9 +21,9 @@ deck.
 
 The widths of the document keys can be switched to a journal's own column
 widths, stored in `_assets/journals.json`: pass `journal="acs"` to
-`get_figsize`, or call `set_journal("acs")` once at the top of a notebook. Only
-the width changes; the height, and with it the key's meaning, stays the same.
-Slide keys are never affected.
+`get_figsize`, or call `set_journal("acs")` once at the top of a notebook. The
+height scales with the width, so every key keeps its shape; `height_cm=` fixes
+a height where one is needed. Slide keys are never affected.
 """
 
 from pathlib import Path
@@ -118,13 +118,18 @@ def _check_journal(name: str) -> Dict[str, float]:
 
 
 def _apply_journal(
-    key: str, size_cm: Tuple[float, float], widths: Dict[str, float]
+    key: str,
+    size_cm: Tuple[float, float],
+    widths: Dict[str, float],
+    default_widths: Dict[str, float],
 ) -> Tuple[float, float]:
     # the first word of a key names its column ("single_double" is single),
-    # so document keys take the journal's width and slide keys pass through
+    # so document keys take the journal's width and slide keys pass through;
+    # the height follows the width, so the key keeps its shape
     column = key.split("_")[0]
     if column in widths:
-        return (widths[column], size_cm[1])
+        ratio = widths[column] / default_widths[column]
+        return (widths[column], size_cm[1] * ratio)
     return size_cm
 
 
@@ -167,7 +172,11 @@ def get_figsizes(
 
     # document keys take the journal's column widths, slide keys stay
     widths = _check_journal(journal if journal is not None else _journal)
-    figsize = {key: _apply_journal(key, tuple(value), widths) for key, value in figsize.items()}
+    default_widths = _check_journal("default")
+    figsize = {
+        key: _apply_journal(key, tuple(value), widths, default_widths)
+        for key, value in figsize.items()
+    }
 
     if in_metric:
         return {key: tuple(value) for key, value in figsize.items()}
@@ -175,7 +184,10 @@ def get_figsizes(
 
 
 def get_figsize(
-    key: str, in_metric: bool = False, journal: Optional[str] = None
+    key: str,
+    in_metric: bool = False,
+    journal: Optional[str] = None,
+    height_cm: Optional[float] = None,
 ) -> Tuple[float, float]:
     """One figure size from the shared table.
 
@@ -190,7 +202,11 @@ def get_figsize(
         the stored centimetres.
     journal : str, optional
         Journal whose column widths the `single_*` and `double_*` keys take,
-        e.g. "acs". `None` (default) uses the one set with `set_journal`.
+        e.g. "acs". `None` (default) uses the one set with `set_journal`. The
+        height scales with the width, so the key keeps its aspect ratio.
+    height_cm : float, optional
+        A fixed height in cm instead of the scaled one, for when a figure must
+        keep an exact height (always cm, whatever `in_metric` says).
 
     Returns
     -------
@@ -212,7 +228,11 @@ def get_figsize(
     """
     figsize_dict = get_figsizes(in_metric=in_metric, journal=journal)
     if key in figsize_dict:
-        return figsize_dict[key]
+        width, height = figsize_dict[key]
+        if height_cm is not None:
+            # a height given by the caller wins over the scaled one
+            height = height_cm if in_metric else cm_to_inches(height_cm)
+        return (width, height)
 
     unit = "cm" if in_metric else "in"
     available = "\n".join(

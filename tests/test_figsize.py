@@ -149,12 +149,20 @@ def test_default_journal_keeps_the_stored_table():
     assert get_figsize("double", in_metric=True, journal="default") == (18, 11.5)
 
 
-def test_journal_changes_only_the_width_of_document_keys():
+def test_journal_keeps_the_shape_of_document_keys():
+    """The height follows the width, so a key keeps its aspect ratio; slide
+    keys are left alone."""
     for key, (w, h) in get_figsizes(in_metric=True).items():
         w_acs, h_acs = get_figsize(key, in_metric=True, journal="acs")
-        assert h_acs == h, key
         if key.startswith("slide"):
-            assert w_acs == w, key
+            assert (w_acs, h_acs) == (w, h), key
+        else:
+            assert h_acs / w_acs == pytest.approx(h / w), key
+
+
+def test_height_cm_overrides_the_scaled_height():
+    assert get_figsize("single", in_metric=True, journal="acs", height_cm=6.5)[1] == 6.5
+    assert get_figsize("single", journal="acs", height_cm=6.5)[1] == pytest.approx(6.5 / INCH2CM)
 
 
 def test_single_double_keys_take_the_single_width():
