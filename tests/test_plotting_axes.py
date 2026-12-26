@@ -149,7 +149,7 @@ def test_curve_label_follows_a_45_degree_line():
     ax.set_ylim(0, 1)
     fig.canvas.draw()
 
-    txt = plotting.draw_curve_label(ax, x, x, "rising")
+    txt = plotting.draw_curve_label(ax, x, x, "rising").text
     assert txt.get_rotation() == pytest.approx(45.0, abs=1.0)
     plt.close(fig)
 
@@ -161,8 +161,8 @@ def test_curve_label_pins_to_at_x():
     ax.plot(x, y)
     fig.canvas.draw()
 
-    txt = plotting.draw_curve_label(ax, x, y, "flat", at_x=7.0)
-    assert txt.xy[0] == pytest.approx(7.0, abs=0.05)
+    txt = plotting.draw_curve_label(ax, x, y, "flat", at_x=7.0).text
+    assert txt.get_position()[0] == pytest.approx(7.0, abs=0.05)
     plt.close(fig)
 
 
@@ -173,9 +173,9 @@ def test_curve_label_offset_moves_it_off_the_line():
     ax.plot(x, y)
     fig.canvas.draw()
 
-    centred = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0)
-    above = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0, offset=12.0)
-    below = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0, offset=-12.0)
+    centred = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0).text
+    above = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0, offset=12.0, avoid=None).text
+    below = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0, offset=-12.0, avoid=None).text
 
     assert above.get_position()[1] > centred.get_position()[1]
     assert below.get_position()[1] < centred.get_position()[1]
@@ -191,7 +191,7 @@ def test_curve_label_stays_upright_on_a_reversed_curve():
     ax.plot(x, y)
     fig.canvas.draw()
 
-    txt = plotting.draw_curve_label(ax, x, y, "reversed", at_x=1.5)
+    txt = plotting.draw_curve_label(ax, x, y, "reversed", at_x=1.5).text
     # get_rotation() reports in [0, 360), so bring it back to (-180, 180] first
     angle = (txt.get_rotation() + 180.0) % 360.0 - 180.0
     assert abs(angle) <= 90.0, "label must not be upside down"
@@ -205,8 +205,8 @@ def test_curve_label_offset_is_up_screen_on_a_reversed_curve():
     ax.plot(x, y)
     fig.canvas.draw()
 
-    centred = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0)
-    above = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0, offset=12.0)
+    centred = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0).text
+    above = plotting.draw_curve_label(ax, x, y, "a", at_x=5.0, offset=12.0, avoid=None).text
     assert above.get_position()[1] > centred.get_position()[1]
     plt.close(fig)
 
@@ -247,7 +247,7 @@ def test_curve_label_walks_inside_the_axes():
     ax.set_xlim(0, 1)
     fig.canvas.draw()
 
-    txt = plotting.draw_curve_label(ax, x, y, "a wide label", at_fraction=1.0)
+    txt = plotting.draw_curve_label(ax, x, y, "a wide label", at_fraction=1.0).text
     box = txt.get_window_extent(renderer=fig.canvas.get_renderer())
     assert box.x1 <= ax.bbox.x1
     plt.close(fig)
