@@ -2,7 +2,7 @@
 Text helpers shared by figures, slides and notes.
 
 The one thing here is the house citation string (set 2026-10-18, see
-``DEVELOPMENT.md``, "Text & plot style conventions"):
+``AGENTS.md``, "Text & plot style conventions"):
 
     <first author> et al. (<group lead>), <journal abbreviation> <year>
 

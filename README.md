@@ -174,7 +174,7 @@ The reference for drawing atoms and bonds, in figures, the IR-bands animations a
 
 ## `fonts/`: [fonts.py](src/phd_ui/fonts/fonts.py)
 
-**Typography rule.** Source Sans 3 is used for all figure and slide text. Maths follows the text it sits beside: Source Serif 4 in print figures, to match a Source Serif 4 thesis body, and Source Sans 3 italic on slides. Segoe UI is retired for slides. The full guideline, with the thesis preamble and the open to-dos, is in [DEVELOPMENT.md](DEVELOPMENT.md), under *Typography: one sans for text, maths follows the medium*. Page 10 of [docs/mock_report.pdf](docs/mock_report.pdf) shows the fonts at true size.
+**Typography rule.** Source Sans 3 is used for all figure and slide text. Maths follows the text it sits beside: Source Serif 4 in print figures, to match a Source Serif 4 thesis body, and Source Sans 3 italic on slides. Segoe UI is retired for slides. The full guideline, with the thesis preamble and the open to-dos, is in [AGENTS.md](AGENTS.md), under *Typography: one sans for text, maths follows the medium*. Page 10 of [docs/mock_report.pdf](docs/mock_report.pdf) shows the fonts at true size.
 
 `load_fonts(fonts_dir)` recursively finds every `.ttf`/`.otf` under a directory and registers it with `matplotlib.font_manager`. Raises `FileNotFoundError` if the directory is missing and `RuntimeError` if it contains no fonts. Called for you by `initialize()`.
 
@@ -184,7 +184,7 @@ The reference for drawing atoms and bonds, in figures, the IR-bands animations a
 
 ## Other modules
 
-Described in full in the Architecture section of [DEVELOPMENT.md](DEVELOPMENT.md).
+Described in full in the Architecture section of [AGENTS.md](AGENTS.md).
 
 - `plotting/grid.py`: `panel_grid` and `panel_mosaic`, grids of fixed-size panels: the figure grows with the grid, the panels never shrink.
 - `plotting/layout.py`: `nice_ticks`, `slide_ticks`, `panel_label`, and `check_layout`, which `save_figure` runs to warn about text leaving its axes.
