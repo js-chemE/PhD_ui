@@ -21,15 +21,17 @@ deck.
 
 The widths of the document keys can be switched to a journal's own column
 widths, stored in `_assets/journals.json`: pass `journal="acs"` to
-`get_figsize`, or call `set_journal("acs")` once at the top of a notebook. The
-height scales with the width, so every key keeps its shape; `height_cm=` fixes
+`get_figsize`, or call `set_journal("acs")` once at the top of a notebook. A
+journal's widths are those of the saved file, so the canvas is narrower by the
+rim `save_figure` adds (`RIM_CM` on each side). The height scales with the width, so every key keeps its shape; `height_cm=` fixes
 a height where one is needed. Slide keys are never affected.
 """
 
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-from phd_ui.plotting.conversion import cm_to_inches
+from phd_ui.plotting.conversion import INCH2CM, cm_to_inches
+from phd_ui.plotting.params import SAVEFIG_PAD_IN
 
 module_dir = Path(__file__).resolve().parent.parent
 asset_dir = module_dir / "_assets"
@@ -138,19 +140,27 @@ def _check_journal(name: str) -> Dict[str, Any]:
     return journals[name]
 
 
+# The rim save_figure leaves around a print figure, in cm. A journal's widths
+# are the widths of the saved file, so its canvas is that width minus the rim
+# on both sides; the 9 / 18 cm of "default" are canvas widths, as before.
+RIM_CM: float = SAVEFIG_PAD_IN * INCH2CM
+
+
 def _apply_journal(
     key: str,
     size_cm: Tuple[float, float],
     widths: Dict[str, float],
     default_widths: Dict[str, float],
+    rim_cm: float,
 ) -> Tuple[float, float]:
     # the first word of a key names its column ("single_double" is single),
     # so document keys take the journal's width and slide keys pass through;
     # the height follows the width, so the key keeps its shape
     column = key.split("_")[0]
     if column in widths:
-        ratio = widths[column] / default_widths[column]
-        return (widths[column], size_cm[1] * ratio)
+        width = widths[column] - 2 * rim_cm
+        ratio = width / default_widths[column]
+        return (width, size_cm[1] * ratio)
     return size_cm
 
 
@@ -193,15 +203,21 @@ def get_figsizes(
         figsize = json.load(f)
 
     # document keys take the journal's column widths, slide keys stay
-    rules = _check_journal(journal if journal is not None else _journal)
+    name = journal if journal is not None else _journal
+    rules = _check_journal(name)
     widths = rules["widths_cm"]
     default_widths = _check_journal("default")["widths_cm"]
+    # a journal's sizes are file sizes: the canvas leaves room for the rim
+    rim_cm = 0.0 if name == "default" else RIM_CM
     figsize = {
-        key: _apply_journal(key, tuple(value), widths, default_widths)
+        key: _apply_journal(key, tuple(value), widths, default_widths, rim_cm)
         for key, value in figsize.items()
     }
     # a journal can bring its own fixed sizes, e.g. "toc" for the TOC graphic
-    figsize.update({key: tuple(value) for key, value in rules.get("sizes_cm", {}).items()})
+    figsize.update({
+        key: (value[0] - 2 * rim_cm, value[1] - 2 * rim_cm)
+        for key, value in rules.get("sizes_cm", {}).items()
+    })
 
     if in_metric:
         return {key: tuple(value) for key, value in figsize.items()}

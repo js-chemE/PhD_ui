@@ -127,7 +127,7 @@ def test_slide_keys_carry_the_talk_scale():
 
 # --- journal column widths -------------------------------------------------
 
-from phd_ui.plotting.figsize import get_journal, get_journal_rules, get_journals, set_journal
+from phd_ui.plotting.figsize import RIM_CM, get_journal, get_journal_rules, get_journals, set_journal
 
 # Limits from the I&EC Research author guide (ACS): single column up to 240 pt,
 # double column 300 to 504 pt, depth at most 660 pt including the caption.
@@ -167,8 +167,8 @@ def test_height_cm_overrides_the_scaled_height():
 
 def test_single_double_keys_take_the_single_width():
     widths = get_journals()["acs"]["widths_cm"]
-    assert get_figsize("single_double", in_metric=True, journal="acs")[0] == widths["single"]
-    assert get_figsize("double_single", in_metric=True, journal="acs")[0] == widths["double"]
+    assert get_figsize("single_double", in_metric=True, journal="acs")[0] == pytest.approx(widths["single"] - 2 * RIM_CM)
+    assert get_figsize("double_single", in_metric=True, journal="acs")[0] == pytest.approx(widths["double"] - 2 * RIM_CM)
 
 
 def test_acs_keys_fit_the_journal_limits():
@@ -188,7 +188,7 @@ def test_acs_keys_fit_the_journal_limits():
 def test_set_journal_is_used_when_none_is_passed(reset_journal):
     set_journal("acs")
     assert get_journal() == "acs"
-    assert get_figsize("single", in_metric=True)[0] == get_journals()["acs"]["widths_cm"]["single"]
+    assert get_figsize("single", in_metric=True)[0] == pytest.approx(get_journals()["acs"]["widths_cm"]["single"] - 2 * RIM_CM)
 
 
 def test_unknown_journal_raises_and_lists_the_known_ones(reset_journal):
@@ -216,15 +216,40 @@ def test_acs_rules_match_the_author_guide():
 
 
 def test_journal_sizes_are_added_only_for_that_journal(reset_journal):
-    assert get_figsize("toc", in_metric=True, journal="acs") == (8.46, 4.72)
-    assert get_figsize("cover", in_metric=True, journal="acs") == (17.19, 13.82)
+    rim = 2 * RIM_CM
+    assert get_figsize("toc", in_metric=True, journal="acs") == pytest.approx((8.46 - rim, 4.72 - rim))
+    assert get_figsize("cover", in_metric=True, journal="acs") == pytest.approx((17.19 - rim, 13.82 - rim))
     with pytest.raises(KeyError):
         get_figsize("toc")
     set_journal("acs")
-    assert get_figsize("toc", in_metric=True) == (8.46, 4.72)
+    assert get_figsize("toc", in_metric=True) == pytest.approx((8.46 - 2 * RIM_CM, 4.72 - 2 * RIM_CM))
 
 
 def test_get_journal_rules_follows_set_journal(reset_journal):
     assert get_journal_rules() == get_journals()["default"]
     set_journal("acs")
     assert get_journal_rules() == get_journals()["acs"]
+
+
+def test_saved_acs_figure_is_the_journal_width(tmp_path, reset_journal):
+    """The file save_figure writes, rim included, is the journal's column width."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from phd_ui.plotting import core
+    from phd_ui.plotting.export import save_figure
+
+    set_journal("acs")
+    core.update_params_string("single")
+    fig, ax = plt.subplots(figsize=get_figsize("single"))
+    ax.plot([0, 1], [0, 1])
+    ax.set_xlabel("time / s")
+    ax.set_ylabel("conversion / %")
+    save_figure(fig, tmp_path, "width", as_pdf=False, check=False)
+    plt.close(fig)
+    from PIL import Image
+
+    width_px = Image.open(tmp_path / "width.png").size[0]
+    assert width_px / 300 * INCH2CM == pytest.approx(8.46, abs=0.05)
