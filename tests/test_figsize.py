@@ -123,3 +123,70 @@ def test_slide_keys_carry_the_talk_scale():
     for key in get_figsizes():
         expected = SLIDE_SCALE if key.startswith("slide") else 1.0
         assert scale_for_key(key) == expected, key
+
+
+# --- journal column widths -------------------------------------------------
+
+from phd_ui.plotting.figsize import get_journal, get_journals, set_journal
+
+# Limits from the I&EC Research author guide (ACS): single column up to 240 pt,
+# double column 300 to 504 pt, depth at most 660 pt including the caption.
+ACS_SINGLE_MAX_CM = 240 / 72 * INCH2CM
+ACS_DOUBLE_CM = (300 / 72 * INCH2CM, 504 / 72 * INCH2CM)
+ACS_DEPTH_MAX_CM = 660 / 72 * INCH2CM
+
+
+@pytest.fixture
+def reset_journal():
+    """Put the module-level journal back, so one test cannot leak into the next."""
+    yield
+    set_journal("default")
+
+
+def test_default_journal_keeps_the_stored_table():
+    assert get_journal() == "default"
+    assert get_figsize("single", in_metric=True) == (9, 6.5)
+    assert get_figsize("double", in_metric=True, journal="default") == (18, 11.5)
+
+
+def test_journal_changes_only_the_width_of_document_keys():
+    for key, (w, h) in get_figsizes(in_metric=True).items():
+        w_acs, h_acs = get_figsize(key, in_metric=True, journal="acs")
+        assert h_acs == h, key
+        if key.startswith("slide"):
+            assert w_acs == w, key
+
+
+def test_single_double_keys_take_the_single_width():
+    widths = get_journals()["acs"]
+    assert get_figsize("single_double", in_metric=True, journal="acs")[0] == widths["single"]
+    assert get_figsize("double_single", in_metric=True, journal="acs")[0] == widths["double"]
+
+
+def test_acs_keys_fit_the_journal_limits():
+    for key, (w, h) in get_figsizes(in_metric=True, journal="acs").items():
+        if key.startswith("single"):
+            assert w <= ACS_SINGLE_MAX_CM, key
+        elif key.startswith("double"):
+            assert ACS_DOUBLE_CM[0] <= w <= ACS_DOUBLE_CM[1], key
+        else:
+            continue
+        # the *_long keys (24 cm) are taller than an ACS page allows; they are
+        # for theses and SI pages, not for a figure in the article itself
+        if not key.endswith("_long"):
+            assert h <= ACS_DEPTH_MAX_CM, key
+
+
+def test_set_journal_is_used_when_none_is_passed(reset_journal):
+    set_journal("acs")
+    assert get_journal() == "acs"
+    assert get_figsize("single", in_metric=True)[0] == get_journals()["acs"]["single"]
+
+
+def test_unknown_journal_raises_and_lists_the_known_ones(reset_journal):
+    with pytest.raises(KeyError) as excinfo:
+        get_figsize("single", journal="nature")
+    assert "acs" in str(excinfo.value)
+    with pytest.raises(KeyError):
+        set_journal("nature")
+    assert get_journal() == "default"

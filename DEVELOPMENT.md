@@ -151,6 +151,15 @@ fig, ax = plt.subplots(figsize=plotting.get_figsize("double"))
   6.5 (single) / 11.5 (double), `_square`, `_double`, `_long` 24 cm. The slide
   keys carry their own suffixes, see the next bullet. Get the live list with
   `get_figsizes()`; it is the authority, this list is a summary.
+- **A journal sets the widths** (added 2026-12-26). The 9 / 18 cm of the
+  document keys are the `default`; `get_figsize("single", journal="acs")` gives
+  the journal's own column width (ACS: 8.46 / 17.78 cm, from the I&EC Research
+  author guide), or `plotting.set_journal("acs")` once at the top of every
+  notebook of that paper. Only the width changes, the height and the font scale
+  stay, and slide keys are never touched. The widths live in
+  `_assets/journals.json`: a new journal is one line there, with the source of
+  its numbers. The `_long` keys (24 cm) are taller than an ACS page (23.28 cm
+  including the caption): use them for the thesis or SI, not in the article.
 - **Slide keys say how much of the slide the figure fills, not which deck it is
   for.** They are cut from the *body box*, 31 × 14.5 cm, which is a 16:9 canvas
   (`SLIDE_CANVAS`, 33.87 × 19.05) minus a 1.4 cm side margin, a 3.3 cm title

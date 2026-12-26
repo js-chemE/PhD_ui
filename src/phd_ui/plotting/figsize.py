@@ -18,10 +18,16 @@ band and the margins are taken off a 16:9 canvas. Aspect ratio is deliberately
 not part of the naming: one canvas is assumed, and the reason a slide key
 exists at all is the 2x point size that goes with it, not the shape of the
 deck.
+
+The widths of the document keys can be switched to a journal's own column
+widths, stored in `_assets/journals.json`: pass `journal="acs"` to
+`get_figsize`, or call `set_journal("acs")` once at the top of a notebook. Only
+the width changes; the height, and with it the key's meaning, stays the same.
+Slide keys are never affected.
 """
 
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 from phd_ui.plotting.conversion import cm_to_inches
 
@@ -60,6 +66,68 @@ SLIDE_CANVAS: Tuple[float, float] = (33.87, 19.05)
 SLIDE_BODY: Tuple[float, float] = (31.0, 14.5)
 
 
+# The journal whose column widths the document keys use when no `journal` is
+# passed. "default" is the 9 / 18 cm stored in figsize.json.
+_journal: str = "default"
+
+
+def get_journals() -> Dict[str, Dict[str, float]]:
+    """The journal column-width table.
+
+    Returns
+    -------
+    dict of str to dict of str to float
+        Journal name -> {"single": width, "double": width}, in cm.
+    """
+    import json
+
+    with open(asset_dir / "journals.json", "r") as f:
+        return json.load(f)
+
+
+def set_journal(name: str) -> None:
+    """Make `name` the journal for every later `get_figsize` call.
+
+    Parameters
+    ----------
+    name : str
+        A key of `_assets/journals.json`, e.g. "acs"; "default" switches back
+        to 9 / 18 cm.
+
+    Raises
+    ------
+    KeyError
+        If `name` is not in the table.
+    """
+    global _journal
+    _check_journal(name)
+    _journal = name
+
+
+def get_journal() -> str:
+    """The journal currently set with `set_journal`."""
+    return _journal
+
+
+def _check_journal(name: str) -> Dict[str, float]:
+    # look the journal up and fail loudly with the list of known ones
+    journals = get_journals()
+    if name not in journals:
+        raise KeyError(f"'{name}' is not a journal. Known journals: {', '.join(journals)}")
+    return journals[name]
+
+
+def _apply_journal(
+    key: str, size_cm: Tuple[float, float], widths: Dict[str, float]
+) -> Tuple[float, float]:
+    # the first word of a key names its column ("single_double" is single),
+    # so document keys take the journal's width and slide keys pass through
+    column = key.split("_")[0]
+    if column in widths:
+        return (widths[column], size_cm[1])
+    return size_cm
+
+
 class FigsizeKeyError(KeyError):
     """Unknown figure-size key.
 
@@ -72,7 +140,9 @@ class FigsizeKeyError(KeyError):
         return self.args[0]
 
 
-def get_figsizes(in_metric: bool = False) -> Dict[str, Tuple[float, float]]:
+def get_figsizes(
+    in_metric: bool = False, journal: Optional[str] = None
+) -> Dict[str, Tuple[float, float]]:
     """The whole figure-size table.
 
     Parameters
@@ -80,6 +150,9 @@ def get_figsizes(in_metric: bool = False) -> Dict[str, Tuple[float, float]]:
     in_metric : bool, optional
         `False` (default) returns inches, ready for matplotlib. `True` returns
         the stored centimetres.
+    journal : str, optional
+        Journal whose column widths the `single_*` and `double_*` keys take.
+        `None` (default) uses the one set with `set_journal`.
 
     Returns
     -------
@@ -92,12 +165,18 @@ def get_figsizes(in_metric: bool = False) -> Dict[str, Tuple[float, float]]:
     with open(figsize_path, "r") as f:
         figsize = json.load(f)
 
+    # document keys take the journal's column widths, slide keys stay
+    widths = _check_journal(journal if journal is not None else _journal)
+    figsize = {key: _apply_journal(key, tuple(value), widths) for key, value in figsize.items()}
+
     if in_metric:
         return {key: tuple(value) for key, value in figsize.items()}
     return {key: tuple(cm_to_inches(v) for v in value) for key, value in figsize.items()}
 
 
-def get_figsize(key: str, in_metric: bool = False) -> Tuple[float, float]:
+def get_figsize(
+    key: str, in_metric: bool = False, journal: Optional[str] = None
+) -> Tuple[float, float]:
     """One figure size from the shared table.
 
     Parameters
@@ -109,6 +188,9 @@ def get_figsize(key: str, in_metric: bool = False) -> Tuple[float, float]:
     in_metric : bool, optional
         `False` (default) returns inches, ready for matplotlib. `True` returns
         the stored centimetres.
+    journal : str, optional
+        Journal whose column widths the `single_*` and `double_*` keys take,
+        e.g. "acs". `None` (default) uses the one set with `set_journal`.
 
     Returns
     -------
@@ -126,8 +208,9 @@ def get_figsize(key: str, in_metric: bool = False) -> Tuple[float, float]:
     Examples
     --------
     >>> fig, ax = plt.subplots(figsize=get_figsize("double"))
+    >>> fig, ax = plt.subplots(figsize=get_figsize("single", journal="acs"))
     """
-    figsize_dict = get_figsizes(in_metric=in_metric)
+    figsize_dict = get_figsizes(in_metric=in_metric, journal=journal)
     if key in figsize_dict:
         return figsize_dict[key]
 

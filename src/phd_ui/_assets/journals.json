@@ -1,0 +1,4 @@
+{
+    "default": {"single": 9.0, "double": 18.0},
+    "acs": {"single": 8.46, "double": 17.78}
+}
