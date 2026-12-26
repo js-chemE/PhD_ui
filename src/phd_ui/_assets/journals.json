@@ -1,4 +1,32 @@
 {
-    "default": {"single": 9.0, "double": 18.0},
-    "acs": {"single": 8.46, "double": 17.78}
+    "default": {
+        "widths_cm": {"single": 9.0, "double": 18.0}
+    },
+    "acs": {
+        "source": "Ind. Eng. Chem. Res. author guide (PDF, updated 2026-12-18): Appendix 2 Preparing Graphics, TOC/Abstract Graphic, Cover Art, Chemical Structures; read 2026-12-26. Where the guide gives two conversions of one size (TOC 134 pt = 4.73 cm against 1.87 in = 4.75 cm; cover 6.79 in = 17.25 cm against 17.19 cm), the smaller one is used, rounded down",
+        "widths_cm": {"single": 8.46, "double": 17.78},
+        "sizes_cm": {"toc": [8.46, 4.72], "cover": [17.19, 13.82]},
+        "limits": {
+            "double_min_width_cm": 10.58,
+            "max_depth_cm": 23.28,
+            "caption_line_cm": 0.42,
+            "min_font_pt": 4.5,
+            "min_line_pt": 0.5,
+            "min_contrast_text": 4.5,
+            "min_contrast_other": 3.0
+        },
+        "dpi": {"line_art": 1200, "greyscale": 600, "colour": 300, "cover": 300},
+        "fonts": ["Helvetica", "Arial"],
+        "chemical_structures": {
+            "font": "Arial or Helvetica",
+            "font_pt": 10,
+            "line_width_pt": 0.6,
+            "bold_width_pt": 2.0,
+            "bond_length_pt": 14.4,
+            "bond_spacing_percent": 18,
+            "chain_angle_deg": 120,
+            "margin_width_pt": 1.6,
+            "hash_spacing_pt": 2.5
+        }
+    }
 }

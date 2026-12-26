@@ -27,7 +27,7 @@ a height where one is needed. Slide keys are never affected.
 """
 
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 from phd_ui.plotting.conversion import cm_to_inches
 
@@ -71,18 +71,39 @@ SLIDE_BODY: Tuple[float, float] = (31.0, 14.5)
 _journal: str = "default"
 
 
-def get_journals() -> Dict[str, Dict[str, float]]:
-    """The journal column-width table.
+def get_journals() -> Dict[str, Dict[str, Any]]:
+    """Every journal in `_assets/journals.json`, with all its figure rules.
 
     Returns
     -------
-    dict of str to dict of str to float
-        Journal name -> {"single": width, "double": width}, in cm.
+    dict of str to dict
+        Journal name -> its entry. Every entry has `widths_cm` ({"single",
+        "double"}); a real journal also has `source` (where the numbers come
+        from) and may have `sizes_cm` (extra keys such as "toc"), `limits`
+        (minimum font and line size, maximum depth, contrast), `dpi`, `fonts`
+        and `chemical_structures`.
     """
     import json
 
-    with open(asset_dir / "journals.json", "r") as f:
+    with open(asset_dir / "journals.json", "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def get_journal_rules(name: Optional[str] = None) -> Dict[str, Any]:
+    """The figure rules of one journal.
+
+    Parameters
+    ----------
+    name : str, optional
+        Journal name, e.g. "acs". `None` (default) takes the one set with
+        `set_journal`.
+
+    Returns
+    -------
+    dict
+        The journal's entry from `_assets/journals.json`.
+    """
+    return _check_journal(name if name is not None else _journal)
 
 
 def set_journal(name: str) -> None:
@@ -109,7 +130,7 @@ def get_journal() -> str:
     return _journal
 
 
-def _check_journal(name: str) -> Dict[str, float]:
+def _check_journal(name: str) -> Dict[str, Any]:
     # look the journal up and fail loudly with the list of known ones
     journals = get_journals()
     if name not in journals:
@@ -156,8 +177,9 @@ def get_figsizes(
         `False` (default) returns inches, ready for matplotlib. `True` returns
         the stored centimetres.
     journal : str, optional
-        Journal whose column widths the `single_*` and `double_*` keys take.
-        `None` (default) uses the one set with `set_journal`.
+        Journal whose column widths the `single_*` and `double_*` keys take,
+        and whose own fixed sizes (e.g. "toc") are added. `None` (default)
+        uses the one set with `set_journal`.
 
     Returns
     -------
@@ -171,12 +193,15 @@ def get_figsizes(
         figsize = json.load(f)
 
     # document keys take the journal's column widths, slide keys stay
-    widths = _check_journal(journal if journal is not None else _journal)
-    default_widths = _check_journal("default")
+    rules = _check_journal(journal if journal is not None else _journal)
+    widths = rules["widths_cm"]
+    default_widths = _check_journal("default")["widths_cm"]
     figsize = {
         key: _apply_journal(key, tuple(value), widths, default_widths)
         for key, value in figsize.items()
     }
+    # a journal can bring its own fixed sizes, e.g. "toc" for the TOC graphic
+    figsize.update({key: tuple(value) for key, value in rules.get("sizes_cm", {}).items()})
 
     if in_metric:
         return {key: tuple(value) for key, value in figsize.items()}

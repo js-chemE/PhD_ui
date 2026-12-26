@@ -160,8 +160,13 @@ fig, ax = plt.subplots(figsize=plotting.get_figsize("double"))
   notebook of that paper. The height scales with the width, so every key keeps
   its shape; `height_cm=` fixes a height where one is needed. The font scale
   stays, and slide keys are never touched. The widths live in
-  `_assets/journals.json`: a new journal is one line there, with the source of
-  its numbers. `double_long` stays taller than an ACS page (23.71 against
+  `_assets/journals.json`: one entry per journal, with the source of its
+  numbers. An entry holds more than widths: `sizes_cm` adds the journal's own
+  keys (ACS: `toc` 8.46 × 4.72 cm, `cover`), and `limits`, `dpi`, `fonts` and
+  `chemical_structures` hold the rest of its figure rules (minimum 4.5 pt text
+  and 0.5 pt lines, maximum depth, contrast, resolution);
+  `plotting.get_journal_rules("acs")` returns them. The ACS numbers are kept in
+  step with `PhD_documents/_journals/IECR.md`. `double_long` stays taller than an ACS page (23.71 against
   23.28 cm including the caption): use it for the thesis or SI, not in the
   article.
 - **Slide keys say how much of the slide the figure fills, not which deck it is

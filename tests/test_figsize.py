@@ -127,7 +127,7 @@ def test_slide_keys_carry_the_talk_scale():
 
 # --- journal column widths -------------------------------------------------
 
-from phd_ui.plotting.figsize import get_journal, get_journals, set_journal
+from phd_ui.plotting.figsize import get_journal, get_journal_rules, get_journals, set_journal
 
 # Limits from the I&EC Research author guide (ACS): single column up to 240 pt,
 # double column 300 to 504 pt, depth at most 660 pt including the caption.
@@ -166,7 +166,7 @@ def test_height_cm_overrides_the_scaled_height():
 
 
 def test_single_double_keys_take_the_single_width():
-    widths = get_journals()["acs"]
+    widths = get_journals()["acs"]["widths_cm"]
     assert get_figsize("single_double", in_metric=True, journal="acs")[0] == widths["single"]
     assert get_figsize("double_single", in_metric=True, journal="acs")[0] == widths["double"]
 
@@ -188,7 +188,7 @@ def test_acs_keys_fit_the_journal_limits():
 def test_set_journal_is_used_when_none_is_passed(reset_journal):
     set_journal("acs")
     assert get_journal() == "acs"
-    assert get_figsize("single", in_metric=True)[0] == get_journals()["acs"]["single"]
+    assert get_figsize("single", in_metric=True)[0] == get_journals()["acs"]["widths_cm"]["single"]
 
 
 def test_unknown_journal_raises_and_lists_the_known_ones(reset_journal):
@@ -198,3 +198,33 @@ def test_unknown_journal_raises_and_lists_the_known_ones(reset_journal):
     with pytest.raises(KeyError):
         set_journal("nature")
     assert get_journal() == "default"
+
+
+def test_acs_rules_match_the_author_guide():
+    """journals.json is typed by hand from the guide; the guide gives points,
+    the file cm, so check the conversion once."""
+    rules = get_journal_rules("acs")
+    limits = rules["limits"]
+    assert rules["widths_cm"]["single"] <= ACS_SINGLE_MAX_CM
+    assert rules["widths_cm"]["double"] == pytest.approx(ACS_DOUBLE_CM[1], abs=0.01)
+    assert limits["double_min_width_cm"] == pytest.approx(ACS_DOUBLE_CM[0], abs=0.01)
+    assert limits["max_depth_cm"] == pytest.approx(ACS_DEPTH_MAX_CM, abs=0.01)
+    assert limits["caption_line_cm"] == pytest.approx(12 / 72 * INCH2CM, abs=0.01)
+    assert (limits["min_font_pt"], limits["min_line_pt"]) == (4.5, 0.5)
+    assert rules["dpi"] == {"line_art": 1200, "greyscale": 600, "colour": 300, "cover": 300}
+    assert "source" in rules
+
+
+def test_journal_sizes_are_added_only_for_that_journal(reset_journal):
+    assert get_figsize("toc", in_metric=True, journal="acs") == (8.46, 4.72)
+    assert get_figsize("cover", in_metric=True, journal="acs") == (17.19, 13.82)
+    with pytest.raises(KeyError):
+        get_figsize("toc")
+    set_journal("acs")
+    assert get_figsize("toc", in_metric=True) == (8.46, 4.72)
+
+
+def test_get_journal_rules_follows_set_journal(reset_journal):
+    assert get_journal_rules() == get_journals()["default"]
+    set_journal("acs")
+    assert get_journal_rules() == get_journals()["acs"]
