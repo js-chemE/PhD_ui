@@ -1,6 +1,7 @@
 from phd_ui.plotting.core import update_params, update_params_string, PARAMS, FIGSIZE, set_locators, add_reciprocal_axis, add_inverse_temperature_axis, freeze_layout, legend_above
 from phd_ui.plotting.conversion import INCH2CM, inches_to_cm, cm_to_inches
 from phd_ui.plotting.export import save_figure
+from phd_ui.plotting.journal_check import check_journal_rules
 from phd_ui.plotting.figsize import (
     get_figsizes,
     get_figsize,
@@ -53,6 +54,7 @@ __all__ = [
     "get_journals",
     "get_journal",
     "get_journal_rules",
+    "check_journal_rules",
     "set_journal",
     "FigsizeKeyError",
     "SLIDE_CANVAS",

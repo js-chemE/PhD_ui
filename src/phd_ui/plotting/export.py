@@ -48,7 +48,10 @@ def save_figure(
     check : bool, optional
         Warn about layout problems (`layout.check_layout`): texts or legends
         leaving their axes or lying on data, axis labels longer than their
-        axis, labels running into another panel. Default True.
+        axis, labels running into another panel. Default True. Also warns
+        where the figure breaks the print rules of the journal set with
+        `set_journal` (text or lines thinner than its minimum,
+        `journal_check.check_journal_rules`).
 
     Returns
     -------
@@ -73,7 +76,9 @@ def save_figure(
     if slide:
         slide_ticks(fig)
     if check:
-        for problem in check_layout(fig):
+        from phd_ui.plotting.journal_check import check_journal_rules
+
+        for problem in check_layout(fig) + check_journal_rules(fig):
             warnings.warn(f"{name}: {problem}", stacklevel=2)
     # the preset's rim: SAVEFIG_PAD_IN, doubled on slide keys
     pad_inches = mpl.rcParams["savefig.pad_inches"] if pad is None else pad

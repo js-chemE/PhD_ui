@@ -166,7 +166,12 @@ fig, ax = plt.subplots(figsize=plotting.get_figsize("double"))
   `chemical_structures` hold the rest of its figure rules (minimum 4.5 pt text
   and 0.5 pt lines, maximum depth, contrast, resolution);
   `plotting.get_journal_rules("acs")` returns them. The ACS numbers are kept in
-  step with `PhD_documents/_journals/IECR.md`. `double_long` stays taller than an ACS page (23.71 against
+  step with `PhD_documents/_journals/IECR.md`.
+- **`save_figure` checks the journal** (added 2026-12-26): with a journal set,
+  it warns about text below the journal's minimum size and about data lines,
+  spines, ticks or grid lines below its minimum width
+  (`plotting.check_journal_rules(fig)` runs the same check by hand). The house
+  grid (0.4 pt) is thinner than the ACS minimum of 0.5 pt. `double_long` stays taller than an ACS page (23.71 against
   23.28 cm including the caption): use it for the thesis or SI, not in the
   article.
 - **Slide keys say how much of the slide the figure fills, not which deck it is
