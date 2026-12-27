@@ -218,4 +218,4 @@ pytest tests/test_colors.py::test_rgb_to_hex    # a single test
 
 ## Funding
 
-This work is part of the Advanced Research Center Chemical Building Blocks Consortium, ARC CBBC, which is co-founded and co-financed by the Dutch Research Council (NWO) and the Netherlands Ministry of Economic Affairs and Climate Policy (project 2024.061.C.TUD.6).
+This work is part of the Advanced Research Center Chemical Building Blocks Consortium (ARC CBBC) which is co-funded and co-financed by the Dutch Research Council (NWO) and the Netherlands Ministry of Economic Affairs and Climate Policy.

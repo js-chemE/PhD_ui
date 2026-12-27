@@ -73,3 +73,22 @@ def test_save_figure_warns(acs, tmp_path):
     with pytest.warns(UserWarning, match="below the acs minimum"):
         save_figure(fig, tmp_path, "check", as_pdf=False)
     plt.close(fig)
+
+
+def test_journal_font_on_document_keys_only(acs):
+    """ACS names Helvetica and Arial; where neither is installed a font with the same metrics stands in."""
+    from phd_ui.plotting.figsize import METRIC_COMPATIBLE
+
+    allowed = {"Helvetica", "Arial", *METRIC_COMPATIBLE.values()}
+    core.update_params_string("single")
+    assert plt.rcParams["font.sans-serif"][0] in allowed
+    assert plt.rcParams["mathtext.rm"] == plt.rcParams["font.sans-serif"][0]
+    assert tuple(plt.rcParams["figure.figsize"]) == pytest.approx(get_figsize("single"))
+    core.update_params_string("slide")
+    assert plt.rcParams["font.sans-serif"][0] == "Source Sans 3"
+
+
+def test_default_journal_keeps_the_house_fonts():
+    core.update_params_string("single")
+    assert plt.rcParams["font.sans-serif"][0] == "Source Sans 3"
+    assert plt.rcParams["mathtext.rm"] == "Source Serif 4"

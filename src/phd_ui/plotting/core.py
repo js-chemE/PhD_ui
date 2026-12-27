@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from typing import Any
 from phd_ui.plotting.params import BASE_PARAMS, frame_scale_for_key, get_params, line_scale_for_key, scale_for_key
-from phd_ui.plotting.figsize import get_figsizes
+from phd_ui.plotting.figsize import get_figsize, get_figsizes, get_journal_font
 import numpy as np
 
 from matplotlib.ticker import AutoMinorLocator, MultipleLocator
@@ -38,6 +38,37 @@ def update_params(params: dict[str, Any]) -> None:
     plt.rcParams.update(params)
 
 
+def journal_overrides(key: str) -> dict[str, Any]:
+    """
+    The rcParams the journal set with `set_journal` changes for one preset.
+
+    Parameters
+    ----------
+    key : str
+        Key into `PARAMS`.
+
+    Returns
+    -------
+    dict[str, Any]
+        The figure size of the key for that journal and, on document keys
+        (not `slide_*`), the journal's font for text and maths. Empty of fonts
+        for "default", which keeps the house fonts.
+    """
+    overrides: dict[str, Any] = {"figure.figsize": get_figsize(key)}
+    font = None if key.startswith("slide") else get_journal_font()
+    if font is not None:
+        # text and maths in the journal font, so a formula matches its label
+        overrides |= {
+            "font.sans-serif": [font],
+            "mathtext.fontset": "custom",
+            "mathtext.rm": font,
+            "mathtext.sf": font,
+            "mathtext.it": f"{font}:italic",
+            "mathtext.bf": f"{font}:bold",
+        }
+    return overrides
+
+
 def update_params_string(params: str, **kwargs: Any) -> None:
     """
     Apply one of the named presets in `PARAMS`, with optional overrides.
@@ -51,6 +82,8 @@ def update_params_string(params: str, **kwargs: Any) -> None:
     **kwargs : Any
         rcParams keys to override in the selected preset before applying it.
         The override applies to this call only; the preset is left untouched.
+        The journal set with `set_journal` comes first (`journal_overrides`):
+        its figure size and, on document keys, its font.
 
     Returns
     -------
@@ -59,7 +92,7 @@ def update_params_string(params: str, **kwargs: Any) -> None:
     # Copy first: mutating `PARAMS[params]` would leak the override into every
     # later call that asks for the same preset.
     global ACTIVE_KEY
-    params_dict = {**PARAMS[params], **kwargs}
+    params_dict = {**PARAMS[params], **journal_overrides(params), **kwargs}
     update_params(params_dict)
     ACTIVE_KEY = params
 

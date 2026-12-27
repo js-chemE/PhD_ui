@@ -27,6 +27,7 @@ rim `save_figure` adds (`RIM_CM` on each side). The height scales with the width
 a height where one is needed. Slide keys are never affected.
 """
 
+import logging
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
@@ -67,6 +68,12 @@ SLIDE_CANVAS: Tuple[float, float] = (33.87, 19.05)
 # fits in here, so the assumptions above cannot drift away from the table.
 SLIDE_BODY: Tuple[float, float] = (31.0, 14.5)
 
+
+logger = logging.getLogger(__name__)
+
+# Free fonts with the same metrics as a journal font, used where the journal
+# font itself is not installed (on Linux, for example); same widths, same layout.
+METRIC_COMPATIBLE: Dict[str, str] = {"Arial": "Liberation Sans", "Helvetica": "Nimbus Sans"}
 
 # The journal whose column widths the document keys use when no `journal` is
 # passed. "default" is the 9 / 18 cm stored in figsize.json.
@@ -130,6 +137,37 @@ def set_journal(name: str) -> None:
 def get_journal() -> str:
     """The journal currently set with `set_journal`."""
     return _journal
+
+
+def get_journal_font(name: Optional[str] = None) -> Optional[str]:
+    """The first of a journal's fonts that is installed, or a metric-compatible stand-in.
+
+    Parameters
+    ----------
+    name : str, optional
+        Journal name. `None` (default) takes the one set with `set_journal`.
+
+    Returns
+    -------
+    str or None
+        A font family matplotlib can use, or `None` if the journal names no
+        font ("default": the house fonts stay).
+    """
+    from matplotlib import font_manager
+
+    fonts = get_journal_rules(name).get("fonts", [])
+    if not fonts:
+        return None
+    installed = {entry.name for entry in font_manager.fontManager.ttflist}
+    for font in fonts:
+        if font in installed:
+            return font
+    for font in fonts:
+        stand_in = METRIC_COMPATIBLE.get(font)
+        if stand_in in installed:
+            logger.warning("%s is not installed; using %s, which has the same metrics", font, stand_in)
+            return stand_in
+    raise KeyError(f"None of the journal fonts {fonts} or their stand-ins {list(METRIC_COMPATIBLE.values())} is installed.")
 
 
 def _check_journal(name: str) -> Dict[str, Any]:
