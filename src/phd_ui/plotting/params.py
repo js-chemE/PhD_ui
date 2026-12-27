@@ -197,6 +197,9 @@ def get_params(scale: float = DEFAULT_SCALE, line_scale: float | None = None,
         "mathtext.rm": "Source Serif 4",
         "mathtext.it": "Source Serif 4:italic",
         "mathtext.bf": "Source Serif 4:bold",
+        # matplotlib looks up every slot of a custom set, also the calligraphic one,
+        # and warns when its default "cursive" is missing; point it at a font we ship
+        "mathtext.cal": "Source Serif 4:italic",
 
         "axes.unicode_minus": False,
 

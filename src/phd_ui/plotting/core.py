@@ -65,6 +65,7 @@ def journal_overrides(key: str) -> dict[str, Any]:
             "mathtext.sf": font,
             "mathtext.it": f"{font}:italic",
             "mathtext.bf": f"{font}:bold",
+            "mathtext.cal": f"{font}:italic",
         }
     return overrides
 
