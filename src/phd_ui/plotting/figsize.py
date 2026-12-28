@@ -159,6 +159,8 @@ def get_journal_font(name: Optional[str] = None) -> Optional[str]:
     if not fonts:
         return None
     installed = {entry.name for entry in font_manager.fontManager.ttflist}
+    # A family can be installed with special cuts only (Helvetica Compressed), so the
+    # list in journals.json names the font first that every Windows has in full.
     for font in fonts:
         if font in installed:
             return font

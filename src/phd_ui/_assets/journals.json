@@ -16,7 +16,7 @@
             "min_contrast_other": 3.0
         },
         "dpi": {"line_art": 1200, "greyscale": 600, "colour": 300, "cover": 300},
-        "fonts": ["Helvetica", "Arial"],
+        "fonts": ["Arial", "Helvetica"],
         "chemical_structures": {
             "font": "Arial or Helvetica",
             "font_pt": 10,
