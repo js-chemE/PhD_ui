@@ -103,7 +103,7 @@ call site. The ones that come up constantly:
 | `figsize=(7.1, 3.5)` | `plotting.get_figsize("double_single")` |
 | `fig.savefig(...)` twice for png + pdf | `plotting.save_figure(fig, dir_figures, name)` |
 | `ax.xaxis.set_major_locator(MultipleLocator(...))` + `AutoMinorLocator` | `plotting.set_locators(ax, minor_x=…, minor_y=…, major_x=…, major_y=…)` |
-| `"tab:blue"`, `"#1f77b4"`, `viridis`, `"0.3"` | `colors.BLUE.line` for a line or marker, `colors.BLUE.base` for a fill, `colors.SPECIES["MeOH"].color`, `colors.create_colormap_from_cmap(...)` |
+| `"tab:blue"`, `"#1f77b4"`, `viridis`, `"0.3"` | `colors.BLUE.line` for a line, `colors.BLUE.dark` with `colors.BLUE.light` or white for a marker, `colors.BLUE.base` for a fill, `colors.SPECIES["MeOH"].color`, `colors.create_colormap_from_cmap(...)` |
 | `ax.secondary_xaxis("top", functions=(lambda v: 1000/v - 273.15, …))` | `plotting.add_inverse_temperature_axis(ax, ticks=[…])`, or `add_reciprocal_axis` for the general case |
 | `fig.set_layout_engine("none")`, `fig.tight_layout()` | `plotting.freeze_layout(fig)` |
 | hand-drawn `Circle`s for atoms, CPK colours typed in | `plotting.draw_molecule(ax, atoms, bonds)`, colours from `colors.ATOMS` |
@@ -118,8 +118,11 @@ than from this table; the table is a reminder, not the list.
 ### Line tones for lines, fill tones for fills
 
 Every scheme hue has four fill tones (`light`, `base`, `dark`, `darkest`)
-and one line tone (`line`). **A plotted line or marker takes `.line`; a
-band, patch or drawn shape takes `.base` (or another fill tone).** The
+and one line tone (`line`). **A plotted line takes `.line`; a
+band, patch or drawn shape takes `.base` (or another fill tone). A marker has
+a `.dark` edge and a white or `.light` fill of the same hue, whichever reads
+better in the plot** (Julius, 2026-12-28; on a curve the edge may be `.line`).
+The
 fill tones were chosen on filled boxes in a drawing and are deliberately
 mid-chroma, which is right there and wrong on a 1 pt stroke: a thin line
 is perceived less saturated than the same colour as an area, so blue and
